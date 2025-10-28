@@ -1,0 +1,196 @@
+const { Colors } = require('./utils');
+
+class UI {
+    constructor() {
+        this.messageLog = [];
+        this.maxMessages = 5;
+    }
+    
+    clearScreen() {
+        console.clear();
+    }
+    
+    addMessage(message, color = Colors.WHITE) {
+        this.messageLog.push({ text: message, color, timestamp: Date.now() });
+        if (this.messageLog.length > this.maxMessages) {
+            this.messageLog.shift();
+        }
+    }
+    
+    renderMap(viewport, player) {
+        let mapDisplay = '\n';
+        
+        for (let y = 0; y < viewport.length; y++) {
+            let line = '  ';
+            for (let x = 0; x < viewport[y].length; x++) {
+                const cell = viewport[y][x];
+                
+                if (cell.isPlayer) {
+                    line += `${Colors.BRIGHT_YELLOW}@${Colors.RESET} `;
+                } else if (cell.monster && cell.monster.hp > 0) {
+                    const monster = cell.monster;
+                    line += `${monster.color}${monster.symbol}${Colors.RESET} `;
+                } else if (cell.item) {
+                    line += `${cell.item.color}${cell.item.symbol}${Colors.RESET} `;
+                } else {
+                    const tile = cell.tile;
+                    line += `${tile.color}${tile.symbol}${Colors.RESET} `;
+                }
+            }
+            mapDisplay += line + '\n';
+        }
+        
+        return mapDisplay;
+    }
+    
+    renderPlayerStatus(player) {
+        const status = player.getStatus();
+        const weapon = player.getEquippedWeapon();
+        const weaponName = weapon ? weapon.name : "Fists";
+        
+        const hpBar = this.createBar(status.hp, status.maxHp, 20, '█', '░');
+        const xpBar = this.createBar(status.xp, status.xpToNext, 20, '▓', '░');
+        
+        return `
+${Colors.BOLD}=== PLAYER STATUS ===${Colors.RESET}
+Level: ${Colors.YELLOW}${status.level}${Colors.RESET} | Position: (${status.position.x}, ${status.position.y})
+HP: ${Colors.RED}${hpBar}${Colors.RESET} ${status.hp}/${status.maxHp}
+XP: ${Colors.GREEN}${xpBar}${Colors.RESET} ${status.xp}/${status.xpToNext}
+Attack: ${Colors.CYAN}${status.attack}${Colors.RESET} | Strength: ${Colors.MAGENTA}${status.strength}${Colors.RESET} | Defense: ${Colors.BLUE}${status.defense}${Colors.RESET}
+Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
+`;
+    }
+    
+    renderInventory(player) {
+        if (player.inventory.length === 0) {
+            return `\n${Colors.BOLD}=== INVENTORY ===${Colors.RESET}\n${Colors.GRAY}Empty${Colors.RESET}\n`;
+        }
+        
+        let inventory = `\n${Colors.BOLD}=== INVENTORY ===${Colors.RESET}\n`;
+        
+        for (let i = 0; i < player.inventory.length; i++) {
+            const item = player.inventory[i];
+            const isSelected = i === player.selectedItem;
+            const prefix = isSelected ? `${Colors.BRIGHT_YELLOW}►${Colors.RESET} ` : '  ';
+            const color = isSelected ? Colors.BRIGHT_WHITE : Colors.WHITE;
+            
+            let itemInfo = `${item.name}`;
+            if (item.type === 'weapon') {
+                itemInfo += ` (Atk: +${item.attack}, Str: +${item.strength})`;
+            } else if (item.type === 'consumable' && item.healing) {
+                itemInfo += ` (Heals ${item.healing} HP)`;
+            }
+            
+            inventory += `${prefix}${color}${itemInfo}${Colors.RESET}\n`;
+        }
+        
+        return inventory;
+    }
+    
+    renderMessages() {
+        if (this.messageLog.length === 0) return '';
+        
+        let messages = `\n${Colors.BOLD}=== MESSAGES ===${Colors.RESET}\n`;
+        
+        for (const msg of this.messageLog) {
+            messages += `${msg.color}${msg.text}${Colors.RESET}\n`;
+        }
+        
+        return messages;
+    }
+    
+    renderCombatInfo(player, monster) {
+        if (!monster) return '';
+        
+        const info = monster.getDisplayInfo();
+        const hpBar = this.createBar(info.hp, info.maxHp, 15, '█', '░');
+        
+        return `
+${Colors.BOLD}=== ENEMY ===${Colors.RESET}
+${info.color}${info.name}${Colors.RESET} (Level ${info.level})
+HP: ${Colors.RED}${hpBar}${Colors.RESET} ${info.hp}/${info.maxHp}
+${Colors.GRAY}${info.description}${Colors.RESET}
+`;
+    }
+    
+    renderControls() {
+        return `
+${Colors.BOLD}=== CONTROLS ===${Colors.RESET}
+${Colors.CYAN}WASD/Arrow Keys${Colors.RESET}: Move
+${Colors.CYAN}I${Colors.RESET}: Toggle Inventory
+${Colors.CYAN}Tab/Shift+Tab${Colors.RESET}: Cycle Items
+${Colors.CYAN}Space/Enter${Colors.RESET}: Use Selected Item
+${Colors.CYAN}Q${Colors.RESET}: Quit Game
+`;
+    }
+    
+    createBar(current, max, width, fillChar = '█', emptyChar = '░') {
+        const filled = Math.floor((current / max) * width);
+        const empty = width - filled;
+        return fillChar.repeat(filled) + emptyChar.repeat(empty);
+    }
+    
+    renderGameScreen(viewport, player, monster = null, showInventory = false) {
+        this.clearScreen();
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_MAGENTA}
+███╗   ███╗██╗   ██╗██████╗     ██████╗ ██╗   ██╗███╗   ██╗███████╗
+████╗ ████║██║   ██║██╔══██╗    ██╔══██╗██║   ██║████╗  ██║██╔════╝
+██╔████╔██║██║   ██║██║  ██║    ██████╔╝██║   ██║██╔██╗ ██║█████╗  
+██║╚██╔╝██║██║   ██║██║  ██║    ██╔══██╗██║   ██║██║╚██╗██║██╔══╝  
+██║ ╚═╝ ██║╚██████╔╝██████╔╝    ██║  ██║╚██████╔╝██║ ╚████║███████╗
+╚═╝     ╚═╝ ╚═════╝ ╚═════╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+${Colors.RESET}`);
+        
+        // Two column layout
+        const leftColumn = this.renderMap(viewport, player);
+        const rightColumn = this.renderPlayerStatus(player) + 
+                           (monster ? this.renderCombatInfo(player, monster) : '') +
+                           (showInventory ? this.renderInventory(player) : this.renderControls());
+        
+        // Split into lines for side-by-side rendering
+        const leftLines = leftColumn.split('\n');
+        const rightLines = rightColumn.split('\n');
+        const maxLines = Math.max(leftLines.length, rightLines.length);
+        
+        for (let i = 0; i < maxLines; i++) {
+            const left = leftLines[i] || '';
+            const right = rightLines[i] || '';
+            
+            // Pad left column to consistent width (remove ANSI codes for length calculation)
+            const leftStripped = left.replace(/\x1b\[[0-9;]*m/g, '');
+            const padding = Math.max(0, 50 - leftStripped.length);
+            
+            console.log(left + ' '.repeat(padding) + right);
+        }
+        
+        console.log(this.renderMessages());
+    }
+    
+    renderGameOver(player) {
+        this.clearScreen();
+        
+        console.log(`${Colors.BOLD}${Colors.RED}
+  ▄▄▄▄▄▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄  ▄▄       ▄▄  ▄▄▄▄▄▄▄▄▄▄▄       ▄▄▄▄▄▄▄▄▄▄▄  ▄               ▄  ▄▄▄▄▄▄▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄ 
+ ▐░░░░░░░░░░░▌▐░░░░░░░░░░░▌▐░░▌     ▐░░▌▐░░░░░░░░░░░▌     ▐░░░░░░░░░░░▌▐░▌             ▐░▌▐░░░░░░░░░░░▌▐░░░░░░░░░░░▌
+ ▐░█▀▀▀▀▀▀▀▀▀ ▐░█▀▀▀▀▀▀▀█░▌▐░▌░▌   ▐░▐░▌▐░█▀▀▀▀▀▀▀▀▀      ▐░█▀▀▀▀▀▀▀█░▌▐░▌             ▐░▌▐░█▀▀▀▀▀▀▀▀▀ ▐░█▀▀▀▀▀▀▀█░▌
+ ▐░▌          ▐░▌       ▐░▌▐░▌▐░▌ ▐░▌▐░▌▐░▌               ▐░▌       ▐░▌▐░▌             ▐░▌▐░▌          ▐░▌       ▐░▌
+ ▐░▌ ▄▄▄▄▄▄▄▄ ▐░█▄▄▄▄▄▄▄█░▌▐░▌ ▐░▐░▌ ▐░▌▐░█▄▄▄▄▄▄▄▄▄      ▐░▌       ▐░▌▐░▌             ▐░▌▐░█▄▄▄▄▄▄▄▄▄ ▐░█▄▄▄▄▄▄▄█░▌
+ ▐░▌▐░░░░░░░░▌▐░░░░░░░░░░░▌▐░▌  ▐░▌  ▐░▌▐░░░░░░░░░░░▌     ▐░▌       ▐░▌▐░▌             ▐░▌▐░░░░░░░░░░░▌▐░░░░░░░░░░░▌
+ ▐░▌ ▀▀▀▀▀▀█░▌▐░█▀▀▀▀▀▀▀█░▌▐░▌   ▀   ▐░▌▐░█▀▀▀▀▀▀▀▀▀      ▐░▌       ▐░▌▐░▌             ▐░▌▐░█▀▀▀▀▀▀▀▀▀ ▐░█▀▀▀▀█░█▀▀ 
+ ▐░▌       ▐░▌▐░▌       ▐░▌▐░▌       ▐░▌▐░▌               ▐░▌       ▐░▌▐░▌             ▐░▌▐░▌          ▐░▌     ▐░▌  
+ ▐░█▄▄▄▄▄▄▄█░▌▐░▌       ▐░▌▐░▌       ▐░▌▐░█▄▄▄▄▄▄▄▄▄      ▐░█▄▄▄▄▄▄▄█░▌▐░█▄▄▄▄▄▄▄▄▄▄▄▄▄█░▌▐░█▄▄▄▄▄▄▄▄▄ ▐░▌      ▐░▌ 
+ ▐░░░░░░░░░░░▌▐░▌       ▐░▌▐░▌       ▐░▌▐░░░░░░░░░░░▌     ▐░░░░░░░░░░░▌▐░░░░░░░░░░░░░░░░░▌▐░░░░░░░░░░░▌▐░▌       ▐░▌
+  ▀▀▀▀▀▀▀▀▀▀▀  ▀         ▀  ▀         ▀  ▀▀▀▀▀▀▀▀▀▀▀       ▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀▀▀  ▀         ▀ 
+${Colors.RESET}`);
+        
+        const status = player.getStatus();
+        console.log(`\n${Colors.BRIGHT_WHITE}Final Stats:${Colors.RESET}`);
+        console.log(`Level: ${Colors.YELLOW}${status.level}${Colors.RESET}`);
+        console.log(`Position: ${Colors.CYAN}(${status.position.x}, ${status.position.y})${Colors.RESET}`);
+        console.log(`Distance from Origin: ${Colors.MAGENTA}${Math.floor(Math.sqrt(status.position.x ** 2 + status.position.y ** 2))}${Colors.RESET}`);
+        console.log(`\n${Colors.GRAY}Press any key to restart or Ctrl+C to quit${Colors.RESET}`);
+    }
+}
+
+module.exports = UI;

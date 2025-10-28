@@ -1,0 +1,16 @@
+{
+  "name": "mud-rune",
+  "version": "1.0.0",
+  "description": "ASCII dungeon crawling RPG with procedural generation",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["rpg", "ascii", "dungeon", "crawler", "mud"],
+  "author": "Claude AI",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

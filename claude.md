@@ -54,8 +54,13 @@ mud-rune/
 ```
 
 ### Development Log
-- [Date] Project initialization
-- [Date] Basic game structure created
-- [Date] Combat system implemented
-- [Date] Procedural map generation added
-- [Date] Inventory system completed
+- 2024-12-28: Project initialization - Created git repo and basic structure
+- 2024-12-28: Core systems implemented:
+  - Player class with stats, inventory, and progression
+  - Monster generation with 8 different types
+  - Procedural map generation with multiple terrain types
+  - Turn-based combat system with hit/miss mechanics
+  - ASCII UI with color support and two-column layout
+  - Input handling for movement, inventory, and combat
+- 2024-12-28: Bug fixes - Fixed syntax error in direction array
+- 2024-12-28: Game is fully playable with all requested features!

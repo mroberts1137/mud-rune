@@ -183,7 +183,7 @@ class MudRune {
         // Check adjacent tiles for monsters
         const directions = [
             {x: 0, y: -1}, {x: 0, y: 1}, {x: -1, y: 0}, {x: 1, y: 0},
-            {x: -1, -1}, {x: 1, -1}, {x: -1, y: 1}, {x: 1, y: 1}
+            {x: -1, y: -1}, {x: 1, y: -1}, {x: -1, y: 1}, {x: 1, y: 1}
         ];
         
         for (const dir of directions) {

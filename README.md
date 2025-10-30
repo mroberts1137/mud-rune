@@ -62,6 +62,7 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 - **Strength**: Maximum damage you can deal
 - **Defense**: Reduces enemy hit chance against you
 - **XP**: Experience points needed to level up
+- **Gold**: Currency dropped by defeated monsters (future shop system)
 
 ### Items
 - **Weapons**: Must be equipped (E key) to use in combat - increase attack and strength stats

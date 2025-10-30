@@ -41,6 +41,7 @@ Q            - Return to main menu
 - **Defense**: Higher = enemies miss more often
 - **Level**: Increases all stats when you level up
 - **XP**: Experience points - kill monsters to gain
+- **Gold**: Currency from defeating monsters (for future shops)
 
 ## Inventory Management
 

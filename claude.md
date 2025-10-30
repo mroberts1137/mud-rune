@@ -83,3 +83,7 @@ mud-rune/
   - **Save/Load**: Complete save game functionality
   - **Seed system**: Players can set custom seeds for world generation
   - **Removed world item spawns**: Preparing for future shop system
+- 2024-12-28: Additional bug fixes and gold system:
+  - **Fixed collision detection**: Players and monsters can no longer overlap
+  - **UI alignment fix**: Right column text now properly aligned
+  - **Gold currency**: Added gold drops from monsters, displayed in UI, saved in game state

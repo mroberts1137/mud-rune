@@ -1,5 +1,31 @@
 # MUD Rune - Changelog
 
+## Version 1.1 - 2024-12-28
+
+### Bug Fixes
+- **Fixed critical collision bug**: Players and monsters can no longer walk on top of each other
+  - All monster movement functions now check for player position
+  - Prevents monsters from becoming unattackable by standing under player
+  - Added player parameter to all movement validation functions
+- **Fixed UI alignment issue**: Right column text now properly aligned regardless of content
+  - Set consistent left column width to 60 characters
+  - Ensures controls and other UI elements align properly
+
+### New Features
+- **Gold currency system**: 
+  - Monsters drop gold when defeated (2x level + random variance)
+  - Gold displayed in player status panel
+  - Gold saved and loaded with game state
+  - Preparation for future shop system
+
+### Technical Changes
+- Updated `monster.js`: Added player collision checks to all movement functions
+- Updated `player.js`: Added gold property and addGold() method
+- Updated `combat.js`: Added generateGoldDrop() function
+- Updated `ui.js`: Improved column alignment, added gold display
+- Updated `gamestate.js`: Save/load gold with player state
+- Updated `index.js`: Display gold gain messages
+
 ## Version 1.0 - 2024-12-28
 
 ### Core Features

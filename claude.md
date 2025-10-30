@@ -33,24 +33,32 @@ MUD Rune is a command-line ASCII art RPG with the following features:
 - ASCII art representation
 
 ### Controls
-- Movement: WASD or arrow keys
-- Inventory: I to open, cycle through items
-- Use item: Enter/Space while item selected
-- Combat: Automatic when encountering monsters
+- Movement: WASD or arrow keys (walk into monsters to attack)
+- Inventory: I to toggle display
+- Equip weapon: E key (required for combat)
+- Cycle items: Tab key
+- Use consumable: Space key
+- Save game: S key
+- Main menu: Q key
 
 ## Technical Implementation
 
 ### File Structure
 ```
 mud-rune/
-├── index.js          # Main game loop and initialization
-├── player.js         # Player class and stats
-├── monster.js        # Monster generation and AI
-├── map.js            # Procedural map generation
-├── inventory.js      # Inventory management
-├── combat.js         # Combat system
-├── ui.js            # ASCII art rendering
-└── utils.js         # Utility functions
+├── index.js          # Main game loop, title screen, and input handling
+├── player.js         # Player class with stats, inventory, and equipment
+├── monster.js        # Monster generation, AI, and types
+├── map.js            # Procedural map generation and management
+├── combat.js         # Combat resolution and damage calculation
+├── gamestate.js      # Save/load functionality
+├── ui.js             # ASCII art rendering and displays
+├── utils.js          # Utility functions (random, colors, math)
+├── package.json      # Project metadata
+├── README.md         # Complete game documentation
+├── QUICKSTART.md     # Quick start guide for players
+├── FEATURES.md       # Complete feature list and roadmap
+└── claude.md         # This file - development log
 ```
 
 ### Development Log

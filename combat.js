@@ -73,7 +73,7 @@ class Combat {
                 ...playerAttack
             });
             
-            // If monster dies, player gains XP
+            // If monster dies, player gains XP and gold
             if (playerAttack.killed) {
                 const xpGained = monster.xpReward;
                 const leveledUp = player.gainXp(xpGained);
@@ -89,6 +89,16 @@ class Combat {
                         type: 'level_up',
                         newLevel: player.level,
                         stats: player.getStatus()
+                    });
+                }
+                
+                // Generate gold drop
+                const goldDrop = this.generateGoldDrop(monster);
+                if (goldDrop > 0) {
+                    player.addGold(goldDrop);
+                    results.push({
+                        type: 'gold',
+                        amount: goldDrop
                     });
                 }
                 
@@ -115,6 +125,13 @@ class Combat {
         }
         
         return results;
+    }
+    
+    static generateGoldDrop(monster) {
+        // Gold drop based on monster level with some variance
+        const baseGold = monster.level * 2;
+        const variance = Math.floor(Math.random() * (monster.level + 1));
+        return baseGold + variance;
     }
     
     static generateLoot(monster) {

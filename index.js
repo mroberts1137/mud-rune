@@ -395,6 +395,10 @@ class MudRune {
                     this.ui.addMessage(`LEVEL UP! You are now level ${result.newLevel}!`, Colors.BRIGHT_MAGENTA);
                     break;
                     
+                case 'gold':
+                    this.ui.addMessage(`Found ${result.amount} gold!`, Colors.BRIGHT_YELLOW);
+                    break;
+                    
                 case 'loot':
                     this.player.addItem(result.item);
                     this.ui.addMessage(`Found loot: ${result.item.name}`, Colors.BRIGHT_GREEN);

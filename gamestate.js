@@ -20,6 +20,7 @@ class GameState {
                 defense: player.defense,
                 xp: player.xp,
                 xpToNext: player.xpToNext,
+                gold: player.gold,
                 inventory: player.inventory,
                 selectedItem: player.selectedItem,
                 equippedWeapon: player.equippedWeapon

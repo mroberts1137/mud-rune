@@ -12,6 +12,7 @@ class Player {
         this.defense = 3;
         this.xp = 0;
         this.xpToNext = 10;
+        this.gold = 0;
         this.inventory = [];
         this.selectedItem = 0;
         this.equippedWeapon = null;
@@ -87,6 +88,10 @@ class Player {
     
     heal(amount) {
         this.hp = Math.min(this.maxHp, this.hp + amount);
+    }
+    
+    addGold(amount) {
+        this.gold += amount;
     }
     
     addItem(item) {
@@ -184,6 +189,7 @@ class Player {
             maxHp: this.maxHp,
             xp: this.xp,
             xpToNext: this.xpToNext,
+            gold: this.gold,
             attack: this.getTotalAttack(),
             strength: this.getTotalStrength(),
             defense: this.defense,

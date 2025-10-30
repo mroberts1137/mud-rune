@@ -158,9 +158,12 @@ class Monster {
         return this.hp <= 0;
     }
     
-    canMove(targetX, targetY, gameMap) {
+    canMove(targetX, targetY, gameMap, player) {
         // Check if target position is valid
         if (!gameMap.isWalkable(targetX, targetY)) return false;
+        
+        // Check if player is at target position
+        if (player && player.x === targetX && player.y === targetY) return false;
         
         // Check if there's another monster at target position
         return !gameMap.getMonsterAt(targetX, targetY);
@@ -174,21 +177,21 @@ class Monster {
         
         // Movement AI
         if (this.aggressive && distToPlayer <= 8) {
-            // Move towards player
-            this.moveTowards(player.x, player.y, gameMap);
+            // Move towards player (but not onto them)
+            this.moveTowards(player.x, player.y, gameMap, player);
         } else if (!this.aggressive && distToPlayer <= 3) {
             // Move away from player
-            this.moveAway(player.x, player.y, gameMap);
+            this.moveAway(player.x, player.y, gameMap, player);
         } else if (distToOrigin > this.moveRange) {
             // Return to spawn area
-            this.moveTowards(this.originalX, this.originalY, gameMap);
+            this.moveTowards(this.originalX, this.originalY, gameMap, player);
         } else {
             // Random wandering near spawn point
-            this.wander(gameMap);
+            this.wander(gameMap, player);
         }
     }
     
-    moveTowards(targetX, targetY, gameMap) {
+    moveTowards(targetX, targetY, gameMap, player) {
         const dx = targetX - this.x;
         const dy = targetY - this.y;
         
@@ -201,20 +204,20 @@ class Monster {
             moveY = dy > 0 ? 1 : -1;
         }
         
-        if (this.canMove(this.x + moveX, this.y + moveY, gameMap)) {
+        if (this.canMove(this.x + moveX, this.y + moveY, gameMap, player)) {
             this.x += moveX;
             this.y += moveY;
         } else {
             // Try alternative moves
-            if (moveX !== 0 && this.canMove(this.x, this.y + (dy > 0 ? 1 : -1), gameMap)) {
+            if (moveX !== 0 && this.canMove(this.x, this.y + (dy > 0 ? 1 : -1), gameMap, player)) {
                 this.y += dy > 0 ? 1 : -1;
-            } else if (moveY !== 0 && this.canMove(this.x + (dx > 0 ? 1 : -1), this.y, gameMap)) {
+            } else if (moveY !== 0 && this.canMove(this.x + (dx > 0 ? 1 : -1), this.y, gameMap, player)) {
                 this.x += dx > 0 ? 1 : -1;
             }
         }
     }
     
-    moveAway(targetX, targetY, gameMap) {
+    moveAway(targetX, targetY, gameMap, player) {
         const dx = this.x - targetX;
         const dy = this.y - targetY;
         
@@ -226,13 +229,13 @@ class Monster {
             moveY = dy > 0 ? 1 : -1;
         }
         
-        if (this.canMove(this.x + moveX, this.y + moveY, gameMap)) {
+        if (this.canMove(this.x + moveX, this.y + moveY, gameMap, player)) {
             this.x += moveX;
             this.y += moveY;
         }
     }
     
-    wander(gameMap) {
+    wander(gameMap, player) {
         const moves = [
             { x: 0, y: 0 },  // Stay still (higher probability)
             { x: 1, y: 0 },
@@ -244,7 +247,7 @@ class Monster {
         const moveIndex = Random.range(0, moves.length - 1, this.x + Date.now(), this.y);
         const move = moves[moveIndex];
         
-        if (this.canMove(this.x + move.x, this.y + move.y, gameMap)) {
+        if (this.canMove(this.x + move.x, this.y + move.y, gameMap, player)) {
             this.x += move.x;
             this.y += move.y;
         }

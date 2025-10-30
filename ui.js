@@ -94,6 +94,7 @@ ${Colors.BOLD}=== PLAYER STATUS ===${Colors.RESET}
 Level: ${Colors.YELLOW}${status.level}${Colors.RESET} | Position: (${status.position.x}, ${status.position.y})
 HP: ${Colors.RED}${hpBar}${Colors.RESET} ${status.hp}/${status.maxHp}
 XP: ${Colors.GREEN}${xpBar}${Colors.RESET} ${status.xp}/${status.xpToNext}
+Gold: ${Colors.BRIGHT_YELLOW}${status.gold}${Colors.RESET} coins
 Attack: ${Colors.CYAN}${status.attack}${Colors.RESET} | Strength: ${Colors.MAGENTA}${status.strength}${Colors.RESET} | Defense: ${Colors.BLUE}${status.defense}${Colors.RESET}
 Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
 `;
@@ -196,13 +197,16 @@ ${Colors.RESET}`);
         const rightLines = rightColumn.split('\n');
         const maxLines = Math.max(leftLines.length, rightLines.length);
         
+        // Calculate consistent left column width
+        const LEFT_COLUMN_WIDTH = 60;
+        
         for (let i = 0; i < maxLines; i++) {
             const left = leftLines[i] || '';
             const right = rightLines[i] || '';
             
-            // Pad left column to consistent width (remove ANSI codes for length calculation)
+            // Strip ANSI codes to calculate actual display width
             const leftStripped = left.replace(/\x1b\[[0-9;]*m/g, '');
-            const padding = Math.max(0, 50 - leftStripped.length);
+            const padding = Math.max(0, LEFT_COLUMN_WIDTH - leftStripped.length);
             
             console.log(left + ' '.repeat(padding) + right);
         }

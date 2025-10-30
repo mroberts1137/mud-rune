@@ -78,22 +78,28 @@ class MudRune {
             process.stdin.removeListener('data', this.inputHandler);
         }
         
-        this.ui.renderSeedPrompt();
-        
-        // Temporarily disable raw mode for text input
-        if (process.stdin.setRawMode) {
-            process.stdin.setRawMode(false);
-        }
-        
-        this.rl.question('', (answer) => {
-            // Re-enable raw mode
+        // Small delay to let the key press clear
+        setTimeout(() => {
+            this.ui.renderSeedPrompt();
+            
+            // Temporarily disable raw mode for text input
             if (process.stdin.setRawMode) {
-                process.stdin.setRawMode(true);
+                process.stdin.setRawMode(false);
             }
             
-            const seed = answer.trim() || Math.floor(Math.random() * 1000000);
-            this.startNewGame(seed);
-        });
+            // Clear any pending input
+            process.stdin.read();
+            
+            this.rl.question('', (answer) => {
+                // Re-enable raw mode
+                if (process.stdin.setRawMode) {
+                    process.stdin.setRawMode(true);
+                }
+                
+                const seed = answer.trim() || Math.floor(Math.random() * 1000000);
+                this.startNewGame(seed);
+            });
+        }, 100);
     }
     
     startNewGame(seed) {
@@ -234,7 +240,7 @@ class MudRune {
             case '\r': // Enter
                 this.useItem();
                 break;
-            case 's':
+            case 'p':
                 this.saveGame();
                 break;
             case 'q':
@@ -254,7 +260,10 @@ class MudRune {
         const monster = this.map.getMonsterAt(newX, newY);
         if (monster) {
             this.combat(monster);
+            // Render to show combat results, then let monsters move
+            this.render();
             this.processTurn(); // Monsters get to move after combat
+            this.render(); // Re-render to show monster positions
             return;
         }
         
@@ -279,7 +288,7 @@ class MudRune {
         // Process turn after successful movement
         this.processTurn();
         
-        // Render after movement
+        // Render after movement and monster updates
         this.render();
     }
     

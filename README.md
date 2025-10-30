@@ -29,7 +29,7 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 | **E** | Equip/unequip selected weapon |
 | **Tab** | Cycle through inventory items |
 | **Space** | Use selected consumable |
-| **S** | Save game |
+| **P** | Save game (Persist) |
 | **Q** | Return to main menu |
 
 ## Gameplay

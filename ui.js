@@ -163,7 +163,7 @@ ${Colors.CYAN}I${Colors.RESET}: Toggle Inventory
 ${Colors.CYAN}E${Colors.RESET}: Equip Weapon
 ${Colors.CYAN}Tab${Colors.RESET}: Cycle Items
 ${Colors.CYAN}Space${Colors.RESET}: Use Consumable
-${Colors.CYAN}S${Colors.RESET}: Save Game
+${Colors.CYAN}P${Colors.RESET}: Save Game
 ${Colors.CYAN}Q${Colors.RESET}: Main Menu
 `;
     }

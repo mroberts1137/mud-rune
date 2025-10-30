@@ -21,7 +21,7 @@ E            - Equip/unequip selected weapon
 I            - Show/hide inventory
 Tab          - Select next item in inventory
 Space        - Use consumable (potions)
-S            - Save game
+P            - Save game (Persist)
 Q            - Return to main menu
 ```
 

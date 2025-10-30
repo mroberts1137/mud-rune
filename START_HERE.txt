@@ -100,7 +100,7 @@ E            →  Equip selected weapon
 I            →  Toggle inventory display
 Tab          →  Cycle through items
 Space        →  Use consumable (potions)
-S            →  Save game
+P            →  Save game (Persist)
 Q            →  Return to main menu
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

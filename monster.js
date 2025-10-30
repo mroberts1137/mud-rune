@@ -195,25 +195,50 @@ class Monster {
         const dx = targetX - this.x;
         const dy = targetY - this.y;
         
-        // Simple pathfinding - move one step towards target
-        let moveX = 0, moveY = 0;
-        
-        if (Math.abs(dx) > Math.abs(dy)) {
-            moveX = dx > 0 ? 1 : -1;
-        } else if (dy !== 0) {
-            moveY = dy > 0 ? 1 : -1;
+        // If already adjacent to target, don't move closer
+        if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) {
+            return; // Already in attack range
         }
         
-        if (this.canMove(this.x + moveX, this.y + moveY, gameMap, player)) {
-            this.x += moveX;
-            this.y += moveY;
+        // Calculate primary and secondary movement directions
+        let primaryX = 0, primaryY = 0;
+        let secondaryX = 0, secondaryY = 0;
+        
+        if (Math.abs(dx) > Math.abs(dy)) {
+            primaryX = dx > 0 ? 1 : -1;
+            if (dy !== 0) secondaryY = dy > 0 ? 1 : -1;
         } else {
-            // Try alternative moves
-            if (moveX !== 0 && this.canMove(this.x, this.y + (dy > 0 ? 1 : -1), gameMap, player)) {
-                this.y += dy > 0 ? 1 : -1;
-            } else if (moveY !== 0 && this.canMove(this.x + (dx > 0 ? 1 : -1), this.y, gameMap, player)) {
-                this.x += dx > 0 ? 1 : -1;
-            }
+            primaryY = dy > 0 ? 1 : -1;
+            if (dx !== 0) secondaryX = dx > 0 ? 1 : -1;
+        }
+        
+        // Try primary direction
+        if (this.canMove(this.x + primaryX, this.y + primaryY, gameMap, player)) {
+            this.x += primaryX;
+            this.y += primaryY;
+            return;
+        }
+        
+        // Try moving along primary axis only
+        if (primaryX !== 0 && this.canMove(this.x + primaryX, this.y, gameMap, player)) {
+            this.x += primaryX;
+            return;
+        }
+        
+        if (primaryY !== 0 && this.canMove(this.x, this.y + primaryY, gameMap, player)) {
+            this.y += primaryY;
+            return;
+        }
+        
+        // Try secondary direction
+        if (secondaryX !== 0 && this.canMove(this.x + secondaryX, this.y, gameMap, player)) {
+            this.x += secondaryX;
+            return;
+        }
+        
+        if (secondaryY !== 0 && this.canMove(this.x, this.y + secondaryY, gameMap, player)) {
+            this.y += secondaryY;
+            return;
         }
     }
     

@@ -5,15 +5,19 @@ const Player = require('./player');
 const GameMap = require('./map');
 const Combat = require('./combat');
 const UI = require('./ui');
+const GameState = require('./gamestate');
 const { Colors, distance } = require('./utils');
 
 class MudRune {
     constructor() {
-        this.player = new Player();
-        this.map = new GameMap();
+        this.player = null;
+        this.map = null;
         this.ui = new UI();
-        this.gameRunning = true;
+        this.gameRunning = false;
         this.showInventory = false;
+        this.seed = null;
+        this.inTitleScreen = true;
+        this.inputHandler = null;
         
         // Setup readline for input handling
         this.rl = readline.createInterface({
@@ -31,37 +35,157 @@ class MudRune {
     }
     
     async start() {
-        this.ui.addMessage("Welcome to MUD Rune! Use WASD to move, I for inventory.", Colors.BRIGHT_CYAN);
-        this.ui.addMessage("Find weapons and fight monsters to gain experience!", Colors.BRIGHT_GREEN);
+        this.showTitleScreen();
+    }
+    
+    showTitleScreen() {
+        this.inTitleScreen = true;
+        const hasSave = GameState.hasSaveFile();
+        this.ui.renderTitleScreen(hasSave);
         
-        // Initial render
-        this.render();
+        // Remove old handler if exists
+        if (this.inputHandler) {
+            process.stdin.removeListener('data', this.inputHandler);
+        }
         
-        // Setup input handling
-        process.stdin.on('data', (key) => {
-            this.handleInput(key);
+        // Setup title screen input
+        this.inputHandler = (key) => this.handleTitleInput(key);
+        process.stdin.on('data', this.inputHandler);
+    }
+    
+    handleTitleInput(key) {
+        const keyStr = key.toString().toLowerCase();
+        
+        switch(keyStr) {
+            case 'n':
+                this.promptForSeed();
+                break;
+            case 'l':
+                if (GameState.hasSaveFile()) {
+                    this.loadGame();
+                }
+                break;
+            case 'q':
+            case '\u0003': // Ctrl+C
+                this.quit();
+                break;
+        }
+    }
+    
+    promptForSeed() {
+        // Remove current handler
+        if (this.inputHandler) {
+            process.stdin.removeListener('data', this.inputHandler);
+        }
+        
+        this.ui.renderSeedPrompt();
+        
+        // Temporarily disable raw mode for text input
+        if (process.stdin.setRawMode) {
+            process.stdin.setRawMode(false);
+        }
+        
+        this.rl.question('', (answer) => {
+            // Re-enable raw mode
+            if (process.stdin.setRawMode) {
+                process.stdin.setRawMode(true);
+            }
+            
+            const seed = answer.trim() || Math.floor(Math.random() * 1000000);
+            this.startNewGame(seed);
         });
+    }
+    
+    startNewGame(seed) {
+        this.seed = seed;
+        this.player = new Player();
+        this.map = new GameMap();
+        this.gameRunning = true;
+        this.showInventory = false;
+        this.inTitleScreen = false;
         
-        // Main game loop
-        this.gameLoop();
+        this.ui.addMessage(`Welcome to MUD Rune! Seed: ${seed}`, Colors.BRIGHT_CYAN);
+        this.ui.addMessage("Use WASD to move, E to equip weapon, walk into monsters to attack!", Colors.BRIGHT_GREEN);
+        
+        // Remove old handler
+        if (this.inputHandler) {
+            process.stdin.removeListener('data', this.inputHandler);
+        }
+        
+        // Setup game input handling
+        this.inputHandler = (key) => this.handleInput(key);
+        process.stdin.on('data', this.inputHandler);
+        
+        this.render();
     }
     
-    gameLoop() {
-        setInterval(() => {
-            if (!this.gameRunning) return;
-            
-            // Update monsters
-            this.map.updateMonsters(this.player);
-            
-            // Check for random encounters near player
-            this.checkRandomEncounter();
-            
-        }, 1000); // Update every second
+    loadGame() {
+        const saveData = GameState.load();
+        if (!saveData) {
+            console.log('Failed to load game!');
+            setTimeout(() => this.showTitleScreen(), 2000);
+            return;
+        }
+        
+        this.seed = saveData.seed;
+        this.player = new Player();
+        
+        // Restore player state
+        Object.assign(this.player, saveData.player);
+        
+        // Restore equipped weapon reference
+        if (saveData.player.equippedWeapon) {
+            const equippedIndex = this.player.inventory.findIndex(
+                item => item.equipped && item.type === 'weapon'
+            );
+            if (equippedIndex >= 0) {
+                this.player.equippedWeapon = this.player.inventory[equippedIndex];
+            }
+        }
+        
+        this.map = new GameMap();
+        this.map.monsters = saveData.monsters.map(mData => {
+            const Monster = require('./monster');
+            const monster = Object.create(Monster.prototype);
+            Object.assign(monster, mData);
+            return monster;
+        });
+        this.map.items = saveData.items || [];
+        
+        this.gameRunning = true;
+        this.showInventory = false;
+        this.inTitleScreen = false;
+        
+        this.ui.addMessage(`Game loaded! Seed: ${this.seed}`, Colors.BRIGHT_CYAN);
+        
+        // Remove old handler
+        if (this.inputHandler) {
+            process.stdin.removeListener('data', this.inputHandler);
+        }
+        
+        // Setup game input handling
+        this.inputHandler = (key) => this.handleInput(key);
+        process.stdin.on('data', this.inputHandler);
+        
+        this.render();
     }
     
-    checkRandomEncounter() {
+    saveGame() {
+        const success = GameState.save(this.player, this.map, this.seed);
+        if (success) {
+            this.ui.addMessage("Game saved!", Colors.BRIGHT_GREEN);
+        } else {
+            this.ui.addMessage("Failed to save game!", Colors.RED);
+        }
+        this.render();
+    }
+    
+    processTurn() {
+        // Called after player action - this is when monsters move
+        this.map.updateMonsters(this.player);
+        
         // Small chance of spawning monster near player
-        if (Math.random() < 0.1) {
+        if (Math.random() < 0.05) {
             this.map.spawnMonster(this.player.x, this.player.y, this.player.level);
         }
     }
@@ -95,6 +219,9 @@ class MudRune {
                 this.showInventory = !this.showInventory;
                 this.render();
                 break;
+            case 'e':
+                this.equipSelectedItem();
+                break;
             case '\t': // Tab - cycle items forward
                 this.player.cycleItem(1);
                 this.render();
@@ -107,8 +234,11 @@ class MudRune {
             case '\r': // Enter
                 this.useItem();
                 break;
+            case 's':
+                this.saveGame();
+                break;
             case 'q':
-                this.quit();
+                this.showTitleScreen();
                 break;
             case '\u0003': // Ctrl+C
                 this.quit();
@@ -120,17 +250,17 @@ class MudRune {
         const newX = this.player.x + dx;
         const newY = this.player.y + dy;
         
-        // Check if move is valid
-        if (!this.map.isWalkable(newX, newY)) {
-            this.ui.addMessage("You can't move there!", Colors.RED);
-            this.render();
+        // Check for monster at destination - initiate combat!
+        const monster = this.map.getMonsterAt(newX, newY);
+        if (monster) {
+            this.combat(monster);
+            this.processTurn(); // Monsters get to move after combat
             return;
         }
         
-        // Check for monster at destination
-        const monster = this.map.getMonsterAt(newX, newY);
-        if (monster) {
-            this.ui.addMessage(`You bump into a ${monster.name}!`, Colors.YELLOW);
+        // Check if move is valid
+        if (!this.map.isWalkable(newX, newY)) {
+            this.ui.addMessage("You can't move there!", Colors.RED);
             this.render();
             return;
         }
@@ -146,7 +276,26 @@ class MudRune {
             this.ui.addMessage(`Found: ${item.item.name}`, Colors.BRIGHT_GREEN);
         }
         
+        // Process turn after successful movement
+        this.processTurn();
+        
         // Render after movement
+        this.render();
+    }
+    
+    equipSelectedItem() {
+        const result = this.player.equipSelectedItem();
+        
+        if (!result) {
+            this.ui.addMessage("No item to equip!", Colors.RED);
+        } else if (result.type === 'equipped') {
+            this.ui.addMessage(`Equipped: ${result.item.name}`, Colors.BRIGHT_GREEN);
+        } else if (result.type === 'unequipped') {
+            this.ui.addMessage(`Unequipped: ${result.item.name}`, Colors.YELLOW);
+        } else if (result.type === 'not_equippable') {
+            this.ui.addMessage(`Cannot equip ${result.item.name}`, Colors.RED);
+        }
+        
         this.render();
     }
     
@@ -162,18 +311,12 @@ class MudRune {
         if (result.type === 'heal') {
             if (result.amount > 0) {
                 this.ui.addMessage(`Used ${result.item}. Healed ${result.amount} HP.`, Colors.GREEN);
+                this.processTurn(); // Using an item takes a turn
             } else {
                 this.ui.addMessage(`Used ${result.item}. Already at full health!`, Colors.YELLOW);
             }
-        } else if (result.type === 'use' && result.item.type === 'weapon') {
-            // Try to attack nearby monster
-            const nearbyMonster = this.findNearbyMonster();
-            if (nearbyMonster) {
-                this.combat(nearbyMonster);
-                return; // Combat handles rendering
-            } else {
-                this.ui.addMessage(`Wielding ${result.item.name}. No enemies nearby to attack.`, Colors.CYAN);
-            }
+        } else if (result.type === 'not_consumable') {
+            this.ui.addMessage(`Cannot use ${result.item.name}. Try equipping it with E.`, Colors.YELLOW);
         }
         
         this.render();
@@ -197,6 +340,13 @@ class MudRune {
     }
     
     combat(monster) {
+        // Check if player has weapon equipped
+        if (!this.player.equippedWeapon) {
+            this.ui.addMessage(`You have no weapon equipped! Equip one with E.`, Colors.RED);
+            this.render();
+            return;
+        }
+        
         const results = Combat.resolveCombat(this.player, monster);
         
         for (const result of results) {
@@ -268,14 +418,7 @@ class MudRune {
     }
     
     restart() {
-        this.player = new Player();
-        this.map = new GameMap();
-        this.ui = new UI();
-        this.gameRunning = true;
-        this.showInventory = false;
-        
-        this.ui.addMessage("Game restarted! Welcome back to MUD Rune!", Colors.BRIGHT_CYAN);
-        this.render();
+        this.showTitleScreen();
     }
     
     quit() {

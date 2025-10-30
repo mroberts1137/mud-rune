@@ -29,7 +29,7 @@ class GameMap {
         let tile = {
             x, y,
             type: 'floor',
-            symbol: '.',
+            symbol: ' ',
             color: '\x1b[37m', // White
             walkable: true,
             description: 'Stone floor'
@@ -78,10 +78,11 @@ class GameMap {
             }
         }
         
-        // Treasure and special items
-        if (tile.walkable && Random.chance(0.008, x, y, 3)) {
-            this.generateTreasure(x, y);
-        }
+        // Treasure and special items - DISABLED FOR NOW
+        // Will be replaced with shop system later
+        // if (tile.walkable && Random.chance(0.008, x, y, 3)) {
+        //     this.generateTreasure(x, y);
+        // }
         
         // Cache the generated tile
         this.tiles.set(key, tile);
@@ -201,11 +202,11 @@ class GameMap {
     spawnMonster(playerX, playerY, playerLevel) {
         // Don't spawn too frequently
         const now = Date.now();
-        if (now - this.lastMonsterSpawn < 2000) return false;
+        if (now - this.lastMonsterSpawn < 5000) return false;
         
-        // Limit total monsters
+        // Limit total monsters - fewer monsters overall
         const aliveMonsters = this.monsters.filter(m => m.hp > 0);
-        if (aliveMonsters.length >= 20) return false;
+        if (aliveMonsters.length >= 8) return false;
         
         // Try to spawn monster away from player but not too far
         for (let attempts = 0; attempts < 10; attempts++) {

@@ -14,15 +14,18 @@ class Player {
         this.xpToNext = 10;
         this.inventory = [];
         this.selectedItem = 0;
+        this.equippedWeapon = null;
         
         // Starting items
-        this.inventory.push({
+        const startingSword = {
             name: "Rusty Sword",
             type: "weapon",
             attack: 2,
             strength: 2,
-            description: "A weathered blade, better than nothing"
-        });
+            description: "A weathered blade, better than nothing",
+            equipped: false
+        };
+        this.inventory.push(startingSword);
         
         this.inventory.push({
             name: "Health Potion",
@@ -30,6 +33,10 @@ class Player {
             healing: 10,
             description: "Restores 10 HP"
         });
+        
+        // Equip starting sword
+        this.equippedWeapon = startingSword;
+        startingSword.equipped = true;
     }
     
     move(dx, dy) {
@@ -83,6 +90,7 @@ class Player {
     }
     
     addItem(item) {
+        item.equipped = false;
         this.inventory.push(item);
     }
     
@@ -108,6 +116,34 @@ class Player {
         }
     }
     
+    equipSelectedItem() {
+        if (this.inventory.length === 0) return null;
+        
+        const item = this.inventory[this.selectedItem];
+        if (!item) return null;
+        
+        if (item.type !== 'weapon') {
+            return { type: 'not_equippable', item };
+        }
+        
+        // If already equipped, unequip
+        if (item.equipped) {
+            item.equipped = false;
+            this.equippedWeapon = null;
+            return { type: 'unequipped', item };
+        }
+        
+        // Unequip current weapon
+        if (this.equippedWeapon) {
+            this.equippedWeapon.equipped = false;
+        }
+        
+        // Equip new weapon
+        item.equipped = true;
+        this.equippedWeapon = item;
+        return { type: 'equipped', item };
+    }
+    
     useSelectedItem() {
         if (this.inventory.length === 0) return null;
         
@@ -124,15 +160,11 @@ class Player {
             }
         }
         
-        return { type: 'use', item };
+        return { type: 'not_consumable', item };
     }
     
     getEquippedWeapon() {
-        const selectedItem = this.inventory[this.selectedItem];
-        if (selectedItem && selectedItem.type === 'weapon') {
-            return selectedItem;
-        }
-        return null;
+        return this.equippedWeapon;
     }
     
     getTotalAttack() {

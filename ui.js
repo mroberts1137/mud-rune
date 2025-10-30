@@ -10,6 +10,36 @@ class UI {
         console.clear();
     }
     
+    renderTitleScreen(hasSaveFile) {
+        this.clearScreen();
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_MAGENTA}
+███╗   ███╗██╗   ██╗██████╗     ██████╗ ██╗   ██╗███╗   ██╗███████╗
+████╗ ████║██║   ██║██╔══██╗    ██╔══██╗██║   ██║████╗  ██║██╔════╝
+██╔████╔██║██║   ██║██║  ██║    ██████╔╝██║   ██║██╔██╗ ██║█████╗  
+██║╚██╔╝██║██║   ██║██║  ██║    ██╔══██╗██║   ██║██║╚██╗██║██╔══╝  
+██║ ╚═╝ ██║╚██████╔╝██████╔╝    ██║  ██║╚██████╔╝██║ ╚████║███████╗
+╚═╝     ╚═╝ ╚═════╝ ╚═════╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+${Colors.RESET}`);
+        
+        console.log(`\n${Colors.BRIGHT_CYAN}                    ASCII DUNGEON CRAWLER${Colors.RESET}\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_WHITE}MAIN MENU${Colors.RESET}\n`);
+        console.log(`  ${Colors.BRIGHT_GREEN}[N]${Colors.RESET} New Game`);
+        if (hasSaveFile) {
+            console.log(`  ${Colors.BRIGHT_YELLOW}[L]${Colors.RESET} Load Game`);
+        }
+        console.log(`  ${Colors.BRIGHT_RED}[Q]${Colors.RESET} Quit\n`);
+    }
+    
+    renderSeedPrompt() {
+        this.clearScreen();
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}NEW GAME${Colors.RESET}\n`);
+        console.log(`Enter a seed for world generation (or press Enter for random):`);
+        console.log(`${Colors.GRAY}Seeds determine the dungeon layout and monster placement${Colors.RESET}\n`);
+        console.log(`> `);
+    }
+    
     addMessage(message, color = Colors.WHITE) {
         this.messageLog.push({ text: message, color, timestamp: Date.now() });
         if (this.messageLog.length > this.maxMessages) {
@@ -20,8 +50,12 @@ class UI {
     renderMap(viewport, player) {
         let mapDisplay = '\n';
         
+        // Top border
+        const width = viewport[0].length;
+        mapDisplay += '  ' + Colors.GRAY + '┌' + '─'.repeat(width * 2) + '┐' + Colors.RESET + '\n';
+        
         for (let y = 0; y < viewport.length; y++) {
-            let line = '  ';
+            let line = '  ' + Colors.GRAY + '│' + Colors.RESET;
             for (let x = 0; x < viewport[y].length; x++) {
                 const cell = viewport[y][x];
                 
@@ -37,8 +71,12 @@ class UI {
                     line += `${tile.color}${tile.symbol}${Colors.RESET} `;
                 }
             }
+            line += Colors.GRAY + '│' + Colors.RESET;
             mapDisplay += line + '\n';
         }
+        
+        // Bottom border
+        mapDisplay += '  ' + Colors.GRAY + '└' + '─'.repeat(width * 2) + '┘' + Colors.RESET + '\n';
         
         return mapDisplay;
     }
@@ -77,6 +115,9 @@ Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
             let itemInfo = `${item.name}`;
             if (item.type === 'weapon') {
                 itemInfo += ` (Atk: +${item.attack}, Str: +${item.strength})`;
+                if (item.equipped) {
+                    itemInfo += ` ${Colors.BRIGHT_GREEN}[EQUIPPED]${Colors.RESET}`;
+                }
             } else if (item.type === 'consumable' && item.healing) {
                 itemInfo += ` (Heals ${item.healing} HP)`;
             }
@@ -116,11 +157,13 @@ ${Colors.GRAY}${info.description}${Colors.RESET}
     renderControls() {
         return `
 ${Colors.BOLD}=== CONTROLS ===${Colors.RESET}
-${Colors.CYAN}WASD/Arrow Keys${Colors.RESET}: Move
+${Colors.CYAN}WASD/Arrows${Colors.RESET}: Move/Attack
 ${Colors.CYAN}I${Colors.RESET}: Toggle Inventory
-${Colors.CYAN}Tab/Shift+Tab${Colors.RESET}: Cycle Items
-${Colors.CYAN}Space/Enter${Colors.RESET}: Use Selected Item
-${Colors.CYAN}Q${Colors.RESET}: Quit Game
+${Colors.CYAN}E${Colors.RESET}: Equip Weapon
+${Colors.CYAN}Tab${Colors.RESET}: Cycle Items
+${Colors.CYAN}Space${Colors.RESET}: Use Consumable
+${Colors.CYAN}S${Colors.RESET}: Save Game
+${Colors.CYAN}Q${Colors.RESET}: Main Menu
 `;
     }
     

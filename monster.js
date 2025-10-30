@@ -13,9 +13,9 @@ class Monster {
     }
     
     generateMonster(playerLevel, distanceFromOrigin, x, y) {
-        // Base level scaling with distance from origin
-        const baseLevel = Math.max(1, Math.floor(distanceFromOrigin / 5) + Random.range(-1, 2, x, y));
-        this.level = Math.max(1, Math.min(baseLevel, playerLevel + 3)); // Cap at player level + 3
+        // Base level scaling with distance from origin - more gradual
+        const baseLevel = Math.max(1, Math.floor(distanceFromOrigin / 15) + Random.range(-1, 2, x, y));
+        this.level = Math.max(1, Math.min(baseLevel, playerLevel + 5)); // Cap at player level + 5
         
         // Monster types based on level and location
         const monsterTypes = this.getMonsterTypes(this.level, x, y);

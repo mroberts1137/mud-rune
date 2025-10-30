@@ -1,5 +1,6 @@
 const { Random, distance } = require('./utils');
 const Monster = require('./monster');
+const { GameConfig } = require('./config');
 
 class GameMap {
     constructor() {
@@ -35,12 +36,15 @@ class GameMap {
             description: 'Stone floor'
         };
         
+        const config = GameConfig.get();
+        const worldCfg = config.world;
+        
         // Wall generation using noise-like function
-        const wallNoise = this.getNoiseValue(x, y, 0.1);
-        const corridorNoise = this.getNoiseValue(x, y, 0.05);
+        const wallNoise = this.getNoiseValue(x, y, worldCfg.wallNoise.scale);
+        const corridorNoise = this.getNoiseValue(x, y, worldCfg.wallNoise.corridorScale);
         
         // Create wall patterns
-        if (wallNoise > 0.6 && corridorNoise < 0.7) {
+        if (wallNoise > worldCfg.wallNoise.threshold && corridorNoise < worldCfg.wallNoise.corridorThreshold) {
             tile = {
                 x, y,
                 type: 'wall',
@@ -52,8 +56,8 @@ class GameMap {
         }
         
         // Special terrain based on distance
-        if (distFromOrigin > 20) {
-            if (Random.chance(0.05, x, y, 1)) {
+        if (distFromOrigin > worldCfg.lavaMinDistance) {
+            if (Random.chance(worldCfg.lavaChance, x, y, 1)) {
                 tile = {
                     x, y,
                     type: 'lava',
@@ -65,8 +69,8 @@ class GameMap {
             }
         }
         
-        if (distFromOrigin > 10) {
-            if (Random.chance(0.02, x, y, 2)) {
+        if (distFromOrigin > worldCfg.waterMinDistance) {
+            if (Random.chance(worldCfg.waterChance, x, y, 2)) {
                 tile = {
                     x, y,
                     type: 'water',
@@ -200,18 +204,21 @@ class GameMap {
     }
     
     spawnMonster(playerX, playerY, playerLevel) {
+        const config = GameConfig.get();
+        const monsterCfg = config.monsters;
+        
         // Don't spawn too frequently
         const now = Date.now();
-        if (now - this.lastMonsterSpawn < 5000) return false;
+        if (now - this.lastMonsterSpawn < monsterCfg.spawnInterval) return false;
         
-        // Limit total monsters - fewer monsters overall
+        // Limit total monsters
         const aliveMonsters = this.monsters.filter(m => m.hp > 0);
-        if (aliveMonsters.length >= 8) return false;
+        if (aliveMonsters.length >= monsterCfg.maxAlive) return false;
         
         // Try to spawn monster away from player but not too far
         for (let attempts = 0; attempts < 10; attempts++) {
             const angle = Random.seededRandom(playerX + attempts, playerY, now) * 2 * Math.PI;
-            const distance = Random.range(8, 15, playerX, playerY, attempts);
+            const distance = Random.range(monsterCfg.spawnDistance[0], monsterCfg.spawnDistance[1], playerX, playerY, attempts);
             
             const x = Math.round(playerX + Math.cos(angle) * distance);
             const y = Math.round(playerY + Math.sin(angle) * distance);
@@ -238,7 +245,8 @@ class GameMap {
         }
         
         // Occasionally spawn new monsters
-        if (Random.chance(0.1, player.x, player.y, Date.now())) {
+        const config = GameConfig.get();
+        if (Random.chance(config.monsters.spawnChance, player.x, player.y, Date.now())) {
             this.spawnMonster(player.x, player.y, player.level);
         }
     }

@@ -20,6 +20,17 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
    node index.js
    ```
 
+## Difficulty Levels
+
+MUD Rune features four difficulty levels with different gameplay modifiers:
+
+- **Easy**: 30% weaker monsters, 40% fewer spawns, 30% more XP, 50% more gold, 20% stronger starting stats
+- **Normal**: Balanced gameplay with standard settings
+- **Hard**: 30% stronger monsters, 40% more spawns, 20% less XP/gold, 10% weaker starting stats  
+- **Nightmare**: 60% stronger monsters, 80% more spawns, 40% less XP, 50% less gold, 20% weaker starting stats
+
+Select difficulty when starting a new game!
+
 ## Controls
 
 | Key | Action |
@@ -36,8 +47,10 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 
 ### Starting the Game
 - Launch the game to see the title screen
-- Choose **New Game** to start fresh (optionally set a seed)
-- Choose **Load Game** to continue a saved game
+- Choose **New Game** to start fresh
+  1. Select difficulty level (Easy, Normal, Hard, Nightmare)
+  2. Optionally set a custom seed for world generation
+- Choose **Load Game** to continue a saved game (preserves difficulty)
 - Seeds determine world generation - use the same seed to replay the same dungeon
 
 ### Combat
@@ -101,7 +114,18 @@ The game is built with a modular architecture:
 - `map.js` - Procedural world generation
 - `combat.js` - Combat resolution system
 - `ui.js` - ASCII rendering and display
+- `config.js` - Game configuration and difficulty system
+- `gamestate.js` - Save/load functionality
 - `utils.js` - Utility functions and helpers
+
+## Configuration
+
+Game parameters can be tweaked in `config.js`:
+- Monster spawn rates and scaling
+- Combat balance (hit chances, damage)
+- World generation parameters
+- UI settings and display options
+- Difficulty multipliers
 
 ## Tips
 

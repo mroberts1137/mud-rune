@@ -7,6 +7,7 @@ const Combat = require('./combat');
 const UI = require('./ui');
 const GameState = require('./gamestate');
 const { Colors, distance } = require('./utils');
+const { GameConfig } = require('./config');
 
 class MudRune {
     constructor() {
@@ -16,7 +17,9 @@ class MudRune {
         this.gameRunning = false;
         this.showInventory = false;
         this.seed = null;
+        this.difficulty = 'normal';
         this.inTitleScreen = true;
+        this.inDifficultySelect = false;
         this.inputHandler = null;
         
         // Setup readline for input handling
@@ -56,9 +59,14 @@ class MudRune {
     handleTitleInput(key) {
         const keyStr = key.toString().toLowerCase();
         
+        if (this.inDifficultySelect) {
+            this.handleDifficultyInput(key);
+            return;
+        }
+        
         switch(keyStr) {
             case 'n':
-                this.promptForSeed();
+                this.showDifficultySelect();
                 break;
             case 'l':
                 if (GameState.hasSaveFile()) {
@@ -72,6 +80,44 @@ class MudRune {
         }
     }
     
+    showDifficultySelect() {
+        this.inDifficultySelect = true;
+        this.ui.renderDifficultySelection();
+    }
+    
+    handleDifficultyInput(key) {
+        const keyStr = key.toString();
+        const difficulties = Object.keys(GameConfig.getDifficulties());
+        
+        let difficultyIndex = -1;
+        
+        switch(keyStr) {
+            case '1':
+                difficultyIndex = 0;
+                break;
+            case '2':
+                difficultyIndex = 1;
+                break;
+            case '3':
+                difficultyIndex = 2;
+                break;
+            case '4':
+                difficultyIndex = 3;
+                break;
+            case '\u001b': // Escape
+            case 'q':
+                this.inDifficultySelect = false;
+                this.showTitleScreen();
+                return;
+        }
+        
+        if (difficultyIndex >= 0 && difficultyIndex < difficulties.length) {
+            this.difficulty = difficulties[difficultyIndex];
+            this.inDifficultySelect = false;
+            this.promptForSeed();
+        }
+    }
+    
     promptForSeed() {
         // Remove current handler
         if (this.inputHandler) {
@@ -80,7 +126,7 @@ class MudRune {
         
         // Small delay to let the key press clear
         setTimeout(() => {
-            this.ui.renderSeedPrompt();
+            this.ui.renderSeedPrompt(this.difficulty);
             
             // Temporarily disable raw mode for text input
             if (process.stdin.setRawMode) {
@@ -103,6 +149,9 @@ class MudRune {
     }
     
     startNewGame(seed) {
+        // Initialize config with selected difficulty
+        GameConfig.initialize(this.difficulty);
+        
         this.seed = seed;
         this.player = new Player();
         this.map = new GameMap();
@@ -110,7 +159,12 @@ class MudRune {
         this.showInventory = false;
         this.inTitleScreen = false;
         
-        this.ui.addMessage(`Welcome to MUD Rune! Seed: ${seed}`, Colors.BRIGHT_CYAN);
+        // Update UI with config
+        this.ui.updateFromConfig();
+        
+        const diffInfo = GameConfig.getDifficultyInfo(this.difficulty);
+        this.ui.addMessage(`Welcome to MUD Rune! Difficulty: ${diffInfo.name}`, Colors.BRIGHT_CYAN);
+        this.ui.addMessage(`Seed: ${seed}`, Colors.BRIGHT_CYAN);
         this.ui.addMessage("Use WASD to move, E to equip weapon, walk into monsters to attack!", Colors.BRIGHT_GREEN);
         
         // Remove old handler
@@ -132,6 +186,11 @@ class MudRune {
             setTimeout(() => this.showTitleScreen(), 2000);
             return;
         }
+        
+        // Initialize config with saved difficulty or default
+        const savedDifficulty = saveData.difficulty || 'normal';
+        GameConfig.initialize(savedDifficulty);
+        this.difficulty = savedDifficulty;
         
         this.seed = saveData.seed;
         this.player = new Player();
@@ -162,7 +221,12 @@ class MudRune {
         this.showInventory = false;
         this.inTitleScreen = false;
         
-        this.ui.addMessage(`Game loaded! Seed: ${this.seed}`, Colors.BRIGHT_CYAN);
+        // Update UI with config
+        this.ui.updateFromConfig();
+        
+        const diffInfo = GameConfig.getDifficultyInfo(this.difficulty);
+        this.ui.addMessage(`Game loaded! Difficulty: ${diffInfo.name}`, Colors.BRIGHT_CYAN);
+        this.ui.addMessage(`Seed: ${this.seed}`, Colors.BRIGHT_CYAN);
         
         // Remove old handler
         if (this.inputHandler) {
@@ -190,8 +254,9 @@ class MudRune {
         // Called after player action - this is when monsters move
         this.map.updateMonsters(this.player);
         
-        // Small chance of spawning monster near player
-        if (Math.random() < 0.05) {
+        // Chance of spawning monster near player (from config)
+        const config = GameConfig.get();
+        if (Math.random() < config.monsters.spawnChance) {
             this.map.spawnMonster(this.player.x, this.player.y, this.player.level);
         }
     }
@@ -419,7 +484,9 @@ class MudRune {
     }
     
     render() {
-        const viewport = this.map.getViewport(this.player.x, this.player.y, 25, 15);
+        const config = GameConfig.get();
+        const uiCfg = config.ui;
+        const viewport = this.map.getViewport(this.player.x, this.player.y, uiCfg.viewportWidth, uiCfg.viewportHeight);
         const nearbyMonster = this.findNearbyMonster();
         
         this.ui.renderGameScreen(viewport, this.player, nearbyMonster, this.showInventory);

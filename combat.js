@@ -1,16 +1,19 @@
 const { Random } = require('./utils');
+const { GameConfig } = require('./config');
 
 class Combat {
     static calculateHitChance(attackerAttack, defenderDefense) {
-        // Base hit chance is 50%, modified by attack vs defense
-        const basehitChance = 0.5;
+        const config = GameConfig.get();
+        const combatCfg = config.combat;
+        
+        // Base hit chance, modified by attack vs defense
         const statDifference = attackerAttack - defenderDefense;
         
-        // Each point of attack/defense difference is worth 5%
-        const hitChance = basehitChance + (statDifference * 0.05);
+        // Each point of attack/defense difference modifies hit chance
+        const hitChance = combatCfg.baseHitChance + (statDifference * combatCfg.hitChancePerStat);
         
-        // Clamp between 10% and 90%
-        return Math.max(0.1, Math.min(0.9, hitChance));
+        // Clamp between min and max
+        return Math.max(combatCfg.minHitChance, Math.min(combatCfg.maxHitChance, hitChance));
     }
     
     static calculateDamage(attacker, defender) {
@@ -128,15 +131,21 @@ class Combat {
     }
     
     static generateGoldDrop(monster) {
+        const config = GameConfig.get();
+        const goldBase = config.monsters.goldRewardBase;
+        
         // Gold drop based on monster level with some variance
-        const baseGold = monster.level * 2;
+        const baseGold = Math.floor(monster.level * goldBase);
         const variance = Math.floor(Math.random() * (monster.level + 1));
         return baseGold + variance;
     }
     
     static generateLoot(monster) {
+        const config = GameConfig.get();
+        const combatCfg = config.combat;
+        
         // Chance to drop loot based on monster level
-        const dropChance = 0.3 + (monster.level * 0.05);
+        const dropChance = combatCfg.lootDropChance + (monster.level * combatCfg.lootChancePerLevel);
         
         if (Math.random() > dropChance) return null;
         

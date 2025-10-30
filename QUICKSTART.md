@@ -9,9 +9,21 @@ node index.js
 ## First Steps
 
 1. **Title Screen**: Choose New Game (N) or Load Game (L)
-2. **Set Seed** (optional): Enter a number or press Enter for random
-3. **Equip Your Sword**: Press `E` to equip your starting Rusty Sword
-4. **Start Exploring**: Use WASD or arrow keys to move
+2. **Select Difficulty**: Choose 1-4 for Easy/Normal/Hard/Nightmare
+3. **Set Seed** (optional): Enter a number or press Enter for random
+4. **Equip Your Sword**: Press `E` to equip your starting Rusty Sword
+5. **Start Exploring**: Use WASD or arrow keys to move
+
+## Difficulty Guide
+
+**New Players**: Start with **Easy** difficulty
+- Weaker monsters, more rewards
+- 20% stronger starting stats
+- More forgiving gameplay
+
+**Experienced Players**: Try **Hard** or **Nightmare**
+- Stronger monsters, fewer rewards
+- Real challenge for roguelike veterans
 
 ## Essential Controls
 

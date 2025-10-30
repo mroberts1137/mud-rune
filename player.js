@@ -1,18 +1,22 @@
 const { clamp } = require('./utils');
+const { GameConfig } = require('./config');
 
 class Player {
     constructor() {
+        const config = GameConfig.get();
+        const playerCfg = config.player;
+        
         this.x = 0;
         this.y = 0;
-        this.level = 1;
-        this.hp = 20;
-        this.maxHp = 20;
-        this.attack = 5;
-        this.strength = 3;
-        this.defense = 3;
+        this.level = playerCfg.startingLevel;
+        this.hp = playerCfg.startingHp;
+        this.maxHp = playerCfg.startingHp;
+        this.attack = playerCfg.startingAttack;
+        this.strength = playerCfg.startingStrength;
+        this.defense = playerCfg.startingDefense;
         this.xp = 0;
-        this.xpToNext = 10;
-        this.gold = 0;
+        this.xpToNext = playerCfg.xpToNextBase;
+        this.gold = playerCfg.startingGold;
         this.inventory = [];
         this.selectedItem = 0;
         this.equippedWeapon = null;
@@ -59,11 +63,19 @@ class Player {
     }
     
     levelUp() {
+        const config = GameConfig.get();
+        const playerCfg = config.player;
+        
         this.level++;
-        const hpGain = Math.floor(Math.random() * 5) + 3;
-        const attackGain = Math.floor(Math.random() * 2) + 1;
-        const strengthGain = Math.floor(Math.random() * 2) + 1;
-        const defenseGain = Math.floor(Math.random() * 2) + 1;
+        
+        // Calculate stat gains based on config
+        const hpGainRange = playerCfg.levelUpHpGain;
+        const statGainRange = playerCfg.levelUpStatGain;
+        
+        const hpGain = Math.floor(Math.random() * (hpGainRange[1] - hpGainRange[0] + 1)) + hpGainRange[0];
+        const attackGain = Math.floor(Math.random() * (statGainRange[1] - statGainRange[0] + 1)) + statGainRange[0];
+        const strengthGain = Math.floor(Math.random() * (statGainRange[1] - statGainRange[0] + 1)) + statGainRange[0];
+        const defenseGain = Math.floor(Math.random() * (statGainRange[1] - statGainRange[0] + 1)) + statGainRange[0];
         
         this.maxHp += hpGain;
         this.hp += hpGain; // Heal on level up
@@ -71,7 +83,7 @@ class Player {
         this.strength += strengthGain;
         this.defense += defenseGain;
         
-        this.xpToNext = Math.floor(this.xpToNext * 1.5);
+        this.xpToNext = Math.floor(this.xpToNext * playerCfg.xpScalingFactor);
         
         return {
             hpGain,

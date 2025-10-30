@@ -1,13 +1,15 @@
 const fs = require('fs');
 const path = require('path');
+const { GameConfig } = require('./config');
 
 class GameState {
     static SAVE_FILE = path.join(process.cwd(), 'mudrune_save.json');
     
     static save(player, map, seed) {
         const saveData = {
-            version: '1.0',
+            version: '1.2',
             seed: seed,
+            difficulty: GameConfig.getCurrentDifficulty(),
             timestamp: Date.now(),
             player: {
                 x: player.x,

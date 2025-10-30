@@ -1,9 +1,17 @@
 const { Colors } = require('./utils');
+const { GameConfig } = require('./config');
 
 class UI {
     constructor() {
         this.messageLog = [];
-        this.maxMessages = 5;
+        this.maxMessages = 5; // Will be updated from config when available
+    }
+    
+    updateFromConfig() {
+        const config = GameConfig.get();
+        if (config && config.ui) {
+            this.maxMessages = config.ui.maxMessages;
+        }
     }
     
     clearScreen() {
@@ -32,9 +40,32 @@ ${Colors.RESET}`);
         console.log(`  ${Colors.BRIGHT_RED}[Q]${Colors.RESET} Quit\n`);
     }
     
-    renderSeedPrompt() {
+    renderDifficultySelection() {
         this.clearScreen();
-        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}NEW GAME${Colors.RESET}\n`);
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}SELECT DIFFICULTY${Colors.RESET}\n`);
+        
+        const difficulties = GameConfig.getDifficulties();
+        let index = 1;
+        
+        for (const [key, diff] of Object.entries(difficulties)) {
+            const color = key === 'easy' ? Colors.BRIGHT_GREEN :
+                         key === 'normal' ? Colors.BRIGHT_CYAN :
+                         key === 'hard' ? Colors.BRIGHT_YELLOW :
+                         Colors.BRIGHT_RED;
+                         
+            console.log(`  ${color}[${index}]${Colors.RESET} ${diff.name}`);
+            console.log(`      ${Colors.GRAY}${diff.description}${Colors.RESET}`);
+            console.log('');
+            index++;
+        }
+        
+        console.log(`${Colors.GRAY}Press 1-4 to select difficulty${Colors.RESET}`);
+    }
+    
+    renderSeedPrompt(difficulty) {
+        this.clearScreen();
+        const diffInfo = GameConfig.getDifficultyInfo(difficulty);
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}NEW GAME - ${diffInfo.name.toUpperCase()}${Colors.RESET}\n`);
         console.log(`Enter a seed for world generation (or press Enter for random):`);
         console.log(`${Colors.GRAY}Seeds determine the dungeon layout and monster placement${Colors.RESET}\n`);
         console.log(`> `);
@@ -82,12 +113,15 @@ ${Colors.RESET}`);
     }
     
     renderPlayerStatus(player) {
+        const config = GameConfig.get();
+        const uiCfg = config.ui;
+        
         const status = player.getStatus();
         const weapon = player.getEquippedWeapon();
         const weaponName = weapon ? weapon.name : "Fists";
         
-        const hpBar = this.createBar(status.hp, status.maxHp, 20, '█', '░');
-        const xpBar = this.createBar(status.xp, status.xpToNext, 20, '▓', '░');
+        const hpBar = this.createBar(status.hp, status.maxHp, uiCfg.hpBarLength, '█', '░');
+        const xpBar = this.createBar(status.xp, status.xpToNext, uiCfg.xpBarLength, '▓', '░');
         
         return `
 ${Colors.BOLD}=== PLAYER STATUS ===${Colors.RESET}
@@ -145,7 +179,8 @@ Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
         if (!monster) return '';
         
         const info = monster.getDisplayInfo();
-        const hpBar = this.createBar(info.hp, info.maxHp, 15, '█', '░');
+        const config = GameConfig.get();
+        const hpBar = this.createBar(info.hp, info.maxHp, Math.floor(config.ui.hpBarLength * 0.75), '█', '░');
         
         return `
 ${Colors.BOLD}=== ENEMY ===${Colors.RESET}
@@ -197,8 +232,9 @@ ${Colors.RESET}`);
         const rightLines = rightColumn.split('\n');
         const maxLines = Math.max(leftLines.length, rightLines.length);
         
-        // Calculate consistent left column width
-        const LEFT_COLUMN_WIDTH = 60;
+        // Calculate consistent left column width from config
+        const config = GameConfig.get();
+        const LEFT_COLUMN_WIDTH = config.ui.leftColumnWidth;
         
         for (let i = 0; i < maxLines; i++) {
             const left = leftLines[i] || '';

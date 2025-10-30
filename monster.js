@@ -1,4 +1,5 @@
 const { Random, distance } = require('./utils');
+const { GameConfig } = require('./config');
 
 class Monster {
     constructor(x, y, playerLevel, distanceFromOrigin) {
@@ -13,9 +14,13 @@ class Monster {
     }
     
     generateMonster(playerLevel, distanceFromOrigin, x, y) {
-        // Base level scaling with distance from origin - more gradual
-        const baseLevel = Math.max(1, Math.floor(distanceFromOrigin / 15) + Random.range(-1, 2, x, y));
-        this.level = Math.max(1, Math.min(baseLevel, playerLevel + 5)); // Cap at player level + 5
+        const config = GameConfig.get();
+        const monsterCfg = config.monsters;
+        
+        // Base level scaling with distance from origin
+        const baseLevel = Math.max(1, Math.floor(distanceFromOrigin / monsterCfg.levelScalingDistance) + 
+                                   Random.range(-monsterCfg.levelVariance, monsterCfg.levelVariance, x, y));
+        this.level = Math.max(1, Math.min(baseLevel, playerLevel + monsterCfg.maxLevelAbovePlayer));
         
         // Monster types based on level and location
         const monsterTypes = this.getMonsterTypes(this.level, x, y);
@@ -26,15 +31,15 @@ class Monster {
         this.symbol = monsterData.symbol;
         this.color = monsterData.color;
         
-        // Base stats
+        // Base stats using config
         const levelMultiplier = this.level;
-        this.maxHp = monsterData.baseHp + (levelMultiplier - 1) * 3 + Random.range(0, levelMultiplier, x, y, 2);
+        this.maxHp = monsterData.baseHp + (levelMultiplier - 1) * monsterCfg.hpPerLevel + Random.range(0, levelMultiplier, x, y, 2);
         this.hp = this.maxHp;
-        this.attack = monsterData.baseAttack + Math.floor((levelMultiplier - 1) * 0.8) + Random.range(0, 1, x, y, 3);
-        this.strength = monsterData.baseStrength + Math.floor((levelMultiplier - 1) * 0.7) + Random.range(0, 1, x, y, 4);
-        this.defense = monsterData.baseDefense + Math.floor((levelMultiplier - 1) * 0.6) + Random.range(0, 1, x, y, 5);
+        this.attack = monsterData.baseAttack + Math.floor((levelMultiplier - 1) * monsterCfg.attackPerLevel) + Random.range(0, 1, x, y, 3);
+        this.strength = monsterData.baseStrength + Math.floor((levelMultiplier - 1) * monsterCfg.strengthPerLevel) + Random.range(0, 1, x, y, 4);
+        this.defense = monsterData.baseDefense + Math.floor((levelMultiplier - 1) * monsterCfg.defensePerLevel) + Random.range(0, 1, x, y, 5);
         
-        this.xpReward = Math.floor(this.level * 1.5) + Random.range(0, this.level, x, y, 6);
+        this.xpReward = Math.floor(this.level * monsterCfg.xpRewardBase) + Random.range(0, this.level, x, y, 6);
         this.aggressive = monsterData.aggressive;
         this.moveRange = monsterData.moveRange;
         this.description = monsterData.description;
@@ -175,14 +180,17 @@ class Monster {
         const distToPlayer = distance(this.x, this.y, player.x, player.y);
         const distToOrigin = distance(this.x, this.y, this.originalX, this.originalY);
         
-        // Movement AI
-        if (this.aggressive && distToPlayer <= 8) {
+        // Movement AI using config
+        const config = GameConfig.get();
+        const monsterCfg = config.monsters;
+        
+        if (this.aggressive && distToPlayer <= monsterCfg.aggressiveRange) {
             // Move towards player (but not onto them)
             this.moveTowards(player.x, player.y, gameMap, player);
-        } else if (!this.aggressive && distToPlayer <= 3) {
+        } else if (!this.aggressive && distToPlayer <= monsterCfg.fleeRange) {
             // Move away from player
             this.moveAway(player.x, player.y, gameMap, player);
-        } else if (distToOrigin > this.moveRange) {
+        } else if (distToOrigin > monsterCfg.wanderRange) {
             // Return to spawn area
             this.moveTowards(this.originalX, this.originalY, gameMap, player);
         } else {

@@ -1,5 +1,35 @@
 # MUD Rune - Changelog
 
+## Version 2.0 - 2024-12-28
+
+### Major New Features
+- **Complete Configuration System**: All game parameters now configurable via `config.js`
+- **Difficulty Levels**: Four balanced difficulty settings with different gameplay modifiers
+  - **Easy**: 30% weaker monsters, more rewards, stronger starting stats
+  - **Normal**: Balanced baseline experience
+  - **Hard**: 30% stronger monsters, fewer rewards, challenging gameplay
+  - **Nightmare**: 60% stronger monsters, brutal difficulty for experts
+- **Difficulty Selection Screen**: Choose difficulty when starting new games
+- **Configuration Documentation**: Comprehensive guide for customizing game parameters
+
+### Configuration Parameters
+- **Player Stats**: Starting values, level up gains, XP scaling
+- **Monster System**: Spawn rates, level scaling, AI behavior, stat growth
+- **World Generation**: Terrain noise parameters, special terrain chances
+- **Combat Balance**: Hit chances, damage calculation, loot drop rates  
+- **UI Settings**: Viewport size, progress bar lengths, message limits
+
+### Technical Improvements
+- All game systems refactored to use centralized configuration
+- Difficulty multipliers applied dynamically to base parameters
+- Configuration state saved/loaded with game files
+- Runtime configuration access via GameConfig class
+
+### Files Refactored
+- All core game files now use configuration parameters
+- Clean separation between base parameters and difficulty modifiers
+- Extensible system for adding new difficulties or parameters
+
 ## Version 1.2 - 2024-12-28
 
 ### Bug Fixes

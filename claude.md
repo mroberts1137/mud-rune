@@ -91,3 +91,9 @@ mud-rune/
   - **Save key conflict**: Changed S to P (S was moving down)
   - **Monster movement fix**: No longer lock in adjacent tiles
   - **Input buffer fix**: Menu keys don't bleed into text prompts
+- 2024-12-28: Version 2.0 major update - Configuration system:
+  - **Complete config system**: All game parameters now in config.js
+  - **4 difficulty levels**: Easy/Normal/Hard/Nightmare with balanced multipliers
+  - **Difficulty selection**: Choose difficulty when starting new games
+  - **All systems refactored**: Player, monsters, world, combat, UI use config
+  - **Extensible framework**: Easy to add new difficulties or modify parameters

@@ -64,3 +64,14 @@ mud-rune/
   - Input handling for movement, inventory, and combat
 - 2024-12-28: Bug fixes - Fixed syntax error in direction array
 - 2024-12-28: Game is fully playable with all requested features!
+- 2024-12-28: Major improvements based on feedback:
+  - **Fixed turn-based system**: Monsters now only move during player actions, eliminating the bug where monsters would accumulate moves
+  - **Combat on collision**: Walk into monsters to attack them automatically
+  - **Equipment system**: Added proper weapon equipping (E key) - must equip to use in combat
+  - **Better balance**: Monster level scaling more gradual (distance/15 vs distance/5)
+  - **Fewer monsters**: Reduced spawn rate and max count for better gameplay
+  - **Cleaner visuals**: Floor tiles now use space, added decorative borders
+  - **Title screen**: Full menu system with New Game, Load Game, Quit
+  - **Save/Load**: Complete save game functionality
+  - **Seed system**: Players can set custom seeds for world generation
+  - **Removed world item spawns**: Preparing for future shop system

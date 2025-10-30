@@ -48,11 +48,22 @@
 - [x] Combat information display
 - [x] Game over screen
 - [x] ASCII art title screen
+- [x] Main menu with options
+- [x] Map border decoration
+- [x] Equipment status indicators
+
+### Game Systems
+- [x] Turn-based action system (monsters move only on player actions)
+- [x] Weapon equipment system (must equip to use)
+- [x] Save/Load functionality
+- [x] Seed-based world generation
+- [x] Combat on collision (walk into enemies to attack)
 
 ## 🎯 Possible Enhancements
 
 ### Additional Features (Not Required)
-- [ ] Save/Load game state
+- [x] Save/Load game state
+- [x] Seed-based world generation
 - [ ] Multiple dungeon levels/floors
 - [ ] Magic/spell system
 - [ ] More item types (armor, rings, etc.)

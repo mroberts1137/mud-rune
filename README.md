@@ -24,20 +24,30 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 
 | Key | Action |
 |-----|--------|
-| **WASD** or **Arrow Keys** | Move around |
+| **WASD** or **Arrow Keys** | Move around / Attack monsters |
 | **I** | Toggle inventory display |
-| **Tab** / **Shift+Tab** | Cycle through inventory items |
-| **Space** or **Enter** | Use selected item |
-| **Q** | Quit game |
+| **E** | Equip/unequip selected weapon |
+| **Tab** | Cycle through inventory items |
+| **Space** | Use selected consumable |
+| **S** | Save game |
+| **Q** | Return to main menu |
 
 ## Gameplay
 
+### Starting the Game
+- Launch the game to see the title screen
+- Choose **New Game** to start fresh (optionally set a seed)
+- Choose **Load Game** to continue a saved game
+- Seeds determine world generation - use the same seed to replay the same dungeon
+
 ### Combat
-- Stand next to an enemy and use a weapon to attack
+- **Equip a weapon** with the E key before fighting
+- **Walk into an enemy** to attack them
 - Combat is turn-based: you attack, then the enemy attacks
 - Attack vs Defense determines hit chance (base 50% ± 5% per stat point difference)
 - Successful hits deal 1 to max Strength damage
 - Gain XP for defeating enemies and level up to increase stats
+- Monsters only move when you take an action (true turn-based gameplay)
 
 ### Exploration
 - The world is infinite and procedurally generated
@@ -54,9 +64,9 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 - **XP**: Experience points needed to level up
 
 ### Items
-- **Weapons**: Increase attack and strength stats
-- **Consumables**: Health potions restore HP
-- **Equipment**: Found throughout the dungeon or dropped by enemies
+- **Weapons**: Must be equipped (E key) to use in combat - increase attack and strength stats
+- **Consumables**: Health potions restore HP - use with Space
+- **Equipment**: Dropped by enemies when defeated
 
 ## Monster Types
 
@@ -74,12 +84,11 @@ A procedurally generated ASCII dungeon crawling RPG built in Node.js.
 | Symbol | Meaning |
 |--------|---------|
 | `@` | Player (you) |
-| `.` | Floor |
+| ` ` (space) | Floor |
 | `#` | Wall |
 | `~` | Lava (impassable) |
 | `≈` | Water (impassable) |
 | `r,g,O,s,T,W,D,&` | Various monsters |
-| `!/` | Items and weapons |
 
 ## Development
 
@@ -95,12 +104,15 @@ The game is built with a modular architecture:
 
 ## Tips
 
-1. Start by finding a better weapon than your rusty sword
-2. Use health potions wisely - they're precious early game
-3. Don't venture too far from origin until you've leveled up
-4. Monster difficulty scales with distance, so explore gradually
-5. Level up to increase all your combat stats
-6. Different monster types have different behaviors - some flee, others are aggressive
+1. **Equip your starting sword** with E before exploring
+2. Walk directly into monsters to attack them
+3. Use health potions wisely - they drop from defeated enemies
+4. Don't venture too far from origin until you've leveled up
+5. Monster difficulty scales gradually with distance (every ~15 tiles)
+6. Save your game often with the S key
+7. Different monster types have different behaviors - some flee, others are aggressive
+8. Monsters only move when you take an action - take your time to plan
+9. Try different seeds to explore different dungeon layouts
 
 ## License
 

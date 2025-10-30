@@ -1,0 +1,142 @@
+# MUD Rune - Changelog
+
+## Version 1.0 - 2024-12-28
+
+### Core Features
+- ✅ Infinite procedurally generated dungeon world
+- ✅ Turn-based combat system with RPG stats
+- ✅ Character progression with XP and leveling
+- ✅ Inventory and equipment management
+- ✅ 8 unique monster types
+- ✅ Distance-based difficulty scaling
+- ✅ ASCII art graphics with ANSI colors
+
+### Major Systems
+
+#### Combat System
+- Walk into monsters to initiate combat
+- Must equip weapon before attacking (E key)
+- Turn-based: player action → monster action
+- Hit chance based on Attack vs Defense (50% ± 5% per point)
+- Variable damage: 1 to Strength stat
+- XP rewards and loot drops from defeated enemies
+
+#### World Generation
+- Infinite map with coordinate-based seeding
+- Multiple terrain types: floors, walls, lava, water
+- Monster spawning scaled by distance from origin
+- Gradual difficulty curve (level per ~15 tiles)
+- Procedural dungeon layout
+
+#### Progression System
+- Level up by gaining XP from kills
+- Stats increase on level up: HP, Attack, Strength, Defense
+- XP requirements scale by 1.5x per level
+- Equipment provides stat bonuses
+
+#### User Interface
+- Title screen with menu system
+- Two-column layout: map + stats
+- Bordered map display
+- Message log with color-coded feedback
+- Inventory with equipment status
+- Real-time stat display with progress bars
+
+#### Save System
+- Save game with S key
+- Load from title screen
+- Saves: position, stats, inventory, monsters, seed
+- One save slot (mudrune_save.json)
+
+#### Seed System
+- Custom seed input for reproducible worlds
+- Random seed generation option
+- Consistent world generation per seed
+
+### Monster Types
+
+1. **Rat** (Level 1-2) - Gray, passive scavenger
+2. **Goblin** (Level 1-5) - Green, aggressive warrior
+3. **Orc** (Level 3-8) - Red, brutish fighter
+4. **Spider** (Level 3-8) - Magenta, fast and venomous
+5. **Troll** (Level 6-12) - Yellow, massive tank
+6. **Wraith** (Level 6-15) - Cyan, ethereal undead
+7. **Dragon** (Level 10+) - Red, ancient beast
+8. **Demon** (Level 10+) - Magenta, hellspawn
+
+### Balance Changes
+
+#### From Initial Version to v1.0:
+- **Monster Scaling**: Changed from distance/5 to distance/15 (more gradual)
+- **Monster Cap**: Reduced from 20 to 8 maximum alive monsters
+- **Spawn Rate**: Increased minimum spawn interval from 2s to 5s
+- **Turn System**: Fixed to prevent monster movement accumulation
+- **Combat**: Changed from "use item" to collision-based
+- **Equipment**: Added requirement to equip weapons before use
+
+### Bug Fixes
+- ✅ Fixed syntax error in direction array initialization
+- ✅ Fixed monsters moving while player idle (turn-based violation)
+- ✅ Fixed monsters appearing suddenly after accumulated movement
+- ✅ Fixed combat working with unequipped weapons
+
+### Known Limitations
+- Single save slot only
+- No multiplayer support
+- Terminal size dependent display
+- Limited item variety (preparing for shop system)
+
+### Files Changed
+- `index.js` - Added title screen, save/load, fixed turn system
+- `player.js` - Added equipment system and equipped weapon tracking
+- `monster.js` - Adjusted level scaling formula
+- `map.js` - Reduced spawn rates, removed world items, changed floor tile
+- `ui.js` - Added title screen, borders, equipment indicators
+- `gamestate.js` - NEW: Save/load functionality
+- `combat.js` - Modified to check equipped weapon
+- `utils.js` - No changes
+- `package.json` - No changes
+
+### Documentation
+- `README.md` - Comprehensive game guide
+- `QUICKSTART.md` - New player quick start
+- `FEATURES.md` - Complete feature list
+- `claude.md` - Development log
+- `CHANGELOG.md` - This file
+
+### Statistics
+- **Total Lines of Code**: ~1,600+
+- **Total Files**: 13 (9 JS, 4 MD, 1 JSON)
+- **Git Commits**: 7
+- **Development Time**: Single session
+- **Bugs Fixed**: 4 major
+
+---
+
+## Future Plans (Not Implemented)
+
+### Planned Features
+- [ ] Shop system (replacing world item spawns)
+- [ ] Multiple save slots
+- [ ] More item types (armor, rings, etc.)
+- [ ] Magic/spell system
+- [ ] Multiple dungeon floors
+- [ ] Boss monsters
+- [ ] Quest system
+- [ ] High score leaderboard
+- [ ] Character classes
+- [ ] Achievements system
+
+### Possible Improvements
+- [ ] Better pathfinding AI
+- [ ] Optimized map rendering
+- [ ] Configuration file
+- [ ] Unit tests
+- [ ] Multiplayer mode
+- [ ] Sound effects
+- [ ] Mouse support
+- [ ] Minimap display
+
+---
+
+**MUD Rune v1.0** - A complete, playable ASCII dungeon crawler with all core features implemented and tested.

@@ -1,5 +1,22 @@
 # MUD Rune - Changelog
 
+## Version 1.2 - 2024-12-28
+
+### Bug Fixes
+- **Fixed save key conflict**: Changed save key from S to P (S was used for moving down)
+- **Fixed monster movement lock**: Monsters no longer get stuck in upper-left adjacent tile
+  - Monsters stop moving when adjacent to player (already in attack range)
+  - Improved pathfinding with multiple fallback directions
+  - Better diagonal and cardinal movement attempts
+- **Fixed input buffer issue**: Menu key no longer appears in seed prompt
+  - Added delay and buffer clearing before text input
+  - Clean transition from menu to text entry
+
+### Technical Improvements
+- Enhanced monster AI pathfinding logic
+- Better turn sequencing for combat and movement
+- Improved render timing to show correct positions
+
 ## Version 1.1 - 2024-12-28
 
 ### Bug Fixes

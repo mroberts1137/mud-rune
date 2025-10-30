@@ -87,3 +87,7 @@ mud-rune/
   - **Fixed collision detection**: Players and monsters can no longer overlap
   - **UI alignment fix**: Right column text now properly aligned
   - **Gold currency**: Added gold drops from monsters, displayed in UI, saved in game state
+- 2024-12-28: Version 1.2 bug fixes:
+  - **Save key conflict**: Changed S to P (S was moving down)
+  - **Monster movement fix**: No longer lock in adjacent tiles
+  - **Input buffer fix**: Menu keys don't bleed into text prompts

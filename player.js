@@ -53,8 +53,8 @@ class Player {
         this.xp += amount;
         let leveled = false;
         
+        // XP is now cumulative - check if we have enough for next level
         while (this.xp >= this.xpToNext) {
-            this.xp -= this.xpToNext;
             this.levelUp();
             leveled = true;
         }
@@ -83,6 +83,8 @@ class Player {
         this.strength += strengthGain;
         this.defense += defenseGain;
         
+        // Update XP requirement for next level (cumulative system)
+        const prevXpToNext = this.xpToNext;
         this.xpToNext = Math.floor(this.xpToNext * playerCfg.xpScalingFactor);
         
         return {
@@ -107,13 +109,27 @@ class Player {
     }
     
     addItem(item) {
+        const config = GameConfig.get();
+        const maxInventory = config.player.maxInventorySize;
+        
+        if (this.inventory.length >= maxInventory) {
+            return { success: false, reason: 'inventory_full' };
+        }
+        
         item.equipped = false;
         this.inventory.push(item);
+        return { success: true };
     }
     
     removeItem(index) {
         if (index >= 0 && index < this.inventory.length) {
             const item = this.inventory.splice(index, 1)[0];
+            
+            // If we removed the equipped weapon, clear the reference
+            if (item === this.equippedWeapon) {
+                this.equippedWeapon = null;
+            }
+            
             if (this.selectedItem >= this.inventory.length && this.inventory.length > 0) {
                 this.selectedItem = this.inventory.length - 1;
             } else if (this.inventory.length === 0) {
@@ -122,6 +138,12 @@ class Player {
             return item;
         }
         return null;
+    }
+    
+    dropSelectedItem() {
+        if (this.inventory.length === 0) return null;
+        const item = this.removeItem(this.selectedItem);
+        return item;
     }
     
     cycleItem(direction = 1) {

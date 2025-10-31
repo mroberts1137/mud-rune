@@ -135,11 +135,16 @@ Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
     }
     
     renderInventory(player) {
-        if (player.inventory.length === 0) {
-            return `\n${Colors.BOLD}=== INVENTORY ===${Colors.RESET}\n${Colors.GRAY}Empty${Colors.RESET}\n`;
-        }
+        const config = GameConfig.get();
+        const maxInventory = config.player.maxInventorySize;
+        const invCount = player.inventory.length;
         
-        let inventory = `\n${Colors.BOLD}=== INVENTORY ===${Colors.RESET}\n`;
+        let inventory = `\n${Colors.BOLD}=== INVENTORY (${invCount}/${maxInventory}) ===${Colors.RESET}\n`;
+        
+        if (player.inventory.length === 0) {
+            inventory += `${Colors.GRAY}Empty${Colors.RESET}\n`;
+            return inventory;
+        }
         
         for (let i = 0; i < player.inventory.length; i++) {
             const item = player.inventory[i];
@@ -198,6 +203,7 @@ ${Colors.CYAN}I${Colors.RESET}: Toggle Inventory
 ${Colors.CYAN}E${Colors.RESET}: Equip Weapon
 ${Colors.CYAN}Tab${Colors.RESET}: Cycle Items
 ${Colors.CYAN}Space${Colors.RESET}: Use Consumable
+${Colors.CYAN}X${Colors.RESET}: Drop Item
 ${Colors.CYAN}P${Colors.RESET}: Save Game
 ${Colors.CYAN}Q${Colors.RESET}: Main Menu
 `;
@@ -268,11 +274,24 @@ ${Colors.RESET}`);
 ${Colors.RESET}`);
         
         const status = player.getStatus();
-        console.log(`\n${Colors.BRIGHT_WHITE}Final Stats:${Colors.RESET}`);
-        console.log(`Level: ${Colors.YELLOW}${status.level}${Colors.RESET}`);
-        console.log(`Position: ${Colors.CYAN}(${status.position.x}, ${status.position.y})${Colors.RESET}`);
-        console.log(`Distance from Origin: ${Colors.MAGENTA}${Math.floor(Math.sqrt(status.position.x ** 2 + status.position.y ** 2))}${Colors.RESET}`);
-        console.log(`\n${Colors.GRAY}Press any key to restart or Ctrl+C to quit${Colors.RESET}`);
+        const distance = Math.floor(Math.sqrt(status.position.x ** 2 + status.position.y ** 2));
+        
+        console.log(`\n${Colors.BOLD}${Colors.BRIGHT_WHITE}═══ FINAL STATS ═══${Colors.RESET}\n`);
+        console.log(`${Colors.YELLOW}Level:${Colors.RESET} ${status.level}`);
+        console.log(`${Colors.CYAN}Total XP:${Colors.RESET} ${status.xp}`);
+        console.log(`${Colors.BRIGHT_YELLOW}Gold:${Colors.RESET} ${status.gold} coins`);
+        console.log(`${Colors.RED}Final HP:${Colors.RESET} ${status.hp}/${status.maxHp}`);
+        console.log(`${Colors.MAGENTA}Attack:${Colors.RESET} ${status.attack} | ${Colors.MAGENTA}Strength:${Colors.RESET} ${status.strength} | ${Colors.BLUE}Defense:${Colors.RESET} ${status.defense}`);
+        console.log(`${Colors.CYAN}Final Position:${Colors.RESET} (${status.position.x}, ${status.position.y})`);
+        console.log(`${Colors.BRIGHT_MAGENTA}Distance Traveled:${Colors.RESET} ${distance} tiles from spawn`);
+        
+        // Show equipped weapon
+        const weapon = player.getEquippedWeapon();
+        if (weapon) {
+            console.log(`${Colors.BRIGHT_WHITE}Weapon:${Colors.RESET} ${weapon.name}`);
+        }
+        
+        console.log(`\n${Colors.GRAY}Press any key to return to main menu or Ctrl+C to quit${Colors.RESET}`);
     }
 }
 

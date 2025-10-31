@@ -44,7 +44,8 @@ MUD Rune is a command-line ASCII art RPG with the following features:
 - Equip weapon: E key (required for combat)
 - Cycle items: Tab key
 - Use consumable: Space key
-- Save game: S key
+- Drop item: X key (drops selected item)
+- Save game: P key
 - Main menu: Q key
 
 ## Technical Implementation
@@ -105,17 +106,26 @@ mud-rune/
   - **Difficulty selection**: Choose difficulty when starting new games
   - **All systems refactored**: Player, monsters, world, combat, UI use config
   - **Extensible framework**: Easy to add new difficulties or modify parameters
+- 2024-12-XX: Version 2.1 - Step 1 Tweaks completed:
+  - **Enhanced Game Over screen**: Detailed final stats including XP, gold, distance, and equipment
+  - **Inventory system**: 20 item limit with drop functionality (X key)
+  - **Lava damage**: Walking on lava now deals 5 HP damage per tile
+  - **Cumulative XP**: XP no longer resets on level up, accumulates across all levels
+  - **Cleaner combat**: Removed hit probability display from combat messages
+  - **Monster despawning**: Automatically remove monsters beyond 40 tiles from player
+  - **Better item handling**: Loot drops on ground if inventory is full
+  - **Quality of life**: Inventory count display, improved UI messages
 
 ## Next Steps
 
-### Step 1 - Tweaks
+### ✅ Step 1 - Tweaks (COMPLETED)
 
-- Add Game Over screen
-- Inventory limit and "drop item" option
-- Lava should damage player if they walk on it
-- Don't display attack hit probability in combat
-- XP should be cumulative, not resetting every level
-- Despawn monsters beyond certain distance from player
+- ✅ Enhanced Game Over screen with detailed stats
+- ✅ Inventory limit (20 items) and "drop item" option (X key)
+- ✅ Lava damage (5 HP per tile) when player walks on it
+- ✅ Removed attack hit probability display from combat
+- ✅ XP is now cumulative, not resetting every level
+- ✅ Despawn monsters beyond 40 tiles from player
 
 ### Step 2 - Towns
 

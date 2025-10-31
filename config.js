@@ -66,7 +66,8 @@ const CONFIG = {
       xpToNextBase: 10, // Base XP needed for level 2
       xpScalingFactor: 1.5, // XP requirement multiplier per level
       levelUpHpGain: [3, 7], // Random HP gain range per level
-      levelUpStatGain: [1, 2] // Random stat gain range per level
+      levelUpStatGain: [1, 2], // Random stat gain range per level
+      maxInventorySize: 20 // Maximum number of items in inventory
     },
 
     // Monster parameters
@@ -90,7 +91,8 @@ const CONFIG = {
       strengthPerLevel: 0.7, // Strength increase per monster level
       defensePerLevel: 0.6, // Defense increase per monster level
       xpRewardBase: 1.5, // Base XP = level * this factor
-      goldRewardBase: 2 // Base gold = level * this factor
+      goldRewardBase: 2, // Base gold = level * this factor
+      despawnDistance: 40 // Despawn monsters beyond this distance from player
     },
 
     // World generation
@@ -106,6 +108,7 @@ const CONFIG = {
       // Special terrain spawn rates
       lavaChance: 0.05, // Chance for lava tiles (far areas)
       lavaMinDistance: 20, // Minimum distance for lava
+      lavaDamage: 5, // Damage taken when walking on lava
       waterChance: 0.02, // Chance for water tiles
       waterMinDistance: 10, // Minimum distance for water
 

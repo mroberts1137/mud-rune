@@ -308,6 +308,9 @@ class MudRune {
             case 'p':
                 this.saveGame();
                 break;
+            case 'x':
+                this.dropItem();
+                break;
             case 'q':
                 this.showTitleScreen();
                 break;
@@ -342,12 +345,29 @@ class MudRune {
         // Move player
         this.player.move(dx, dy);
         
+        // Check for lava damage
+        if (this.map.isDangerous(newX, newY)) {
+            const config = GameConfig.get();
+            const lavaDamage = config.world.lavaDamage;
+            const died = this.player.takeDamage(lavaDamage);
+            this.ui.addMessage(`You walked on lava and took ${lavaDamage} damage!`, Colors.BRIGHT_RED);
+            if (died) {
+                this.ui.addMessage("You have died!", Colors.BRIGHT_RED);
+                this.gameOver();
+                return;
+            }
+        }
+        
         // Check for items to pick up
         const item = this.map.getItemAt(newX, newY);
         if (item) {
-            this.player.addItem(item.item);
-            this.map.removeItem(newX, newY);
-            this.ui.addMessage(`Found: ${item.item.name}`, Colors.BRIGHT_GREEN);
+            const result = this.player.addItem(item.item);
+            if (result.success) {
+                this.map.removeItem(newX, newY);
+                this.ui.addMessage(`Found: ${item.item.name}`, Colors.BRIGHT_GREEN);
+            } else if (result.reason === 'inventory_full') {
+                this.ui.addMessage(`Inventory full! Drop an item with X to pick this up.`, Colors.YELLOW);
+            }
         }
         
         // Process turn after successful movement
@@ -396,6 +416,28 @@ class MudRune {
         this.render();
     }
     
+    dropItem() {
+        const item = this.player.dropSelectedItem();
+        
+        if (!item) {
+            this.ui.addMessage("No item to drop!", Colors.RED);
+            this.render();
+            return;
+        }
+        
+        // Place item on the ground at player position
+        this.map.items.push({
+            x: this.player.x,
+            y: this.player.y,
+            item: item,
+            symbol: item.type === 'weapon' ? '/' : '!',
+            color: item.type === 'weapon' ? '\x1b[37m' : '\x1b[91m'
+        });
+        
+        this.ui.addMessage(`Dropped ${item.name}`, Colors.YELLOW);
+        this.render();
+    }
+    
     findNearbyMonster() {
         // Check adjacent tiles for monsters
         const directions = [
@@ -428,7 +470,7 @@ class MudRune {
                 case 'player_attack':
                     if (result.hit) {
                         this.ui.addMessage(
-                            `You hit ${result.defenderName} for ${result.damage} damage! (${Math.round(result.hitChance * 100)}% hit chance)`,
+                            `You hit ${result.defenderName} for ${result.damage} damage!`,
                             Colors.BRIGHT_GREEN
                         );
                         if (result.killed) {
@@ -436,7 +478,7 @@ class MudRune {
                         }
                     } else {
                         this.ui.addMessage(
-                            `You miss ${result.defenderName}! (${Math.round(result.hitChance * 100)}% hit chance)`,
+                            `You miss ${result.defenderName}!`,
                             Colors.RED
                         );
                     }
@@ -474,8 +516,20 @@ class MudRune {
                     break;
                     
                 case 'loot':
-                    this.player.addItem(result.item);
-                    this.ui.addMessage(`Found loot: ${result.item.name}`, Colors.BRIGHT_GREEN);
+                    const lootResult = this.player.addItem(result.item);
+                    if (lootResult.success) {
+                        this.ui.addMessage(`Found loot: ${result.item.name}`, Colors.BRIGHT_GREEN);
+                    } else if (lootResult.reason === 'inventory_full') {
+                        // Drop loot on the ground at player's position
+                        this.map.items.push({
+                            x: this.player.x,
+                            y: this.player.y,
+                            item: result.item,
+                            symbol: result.item.type === 'weapon' ? '/' : '!',
+                            color: result.item.type === 'weapon' ? '\x1b[37m' : '\x1b[91m'
+                        });
+                        this.ui.addMessage(`Inventory full! ${result.item.name} dropped on ground.`, Colors.YELLOW);
+                    }
                     break;
             }
         }

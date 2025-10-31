@@ -73,7 +73,7 @@ class GameMap {
           type: 'lava',
           symbol: '~',
           color: '\x1b[91m', // Bright Red
-          walkable: false,
+          walkable: true, // Player can walk on lava but takes damage
           description: 'Bubbling lava'
         };
       }
@@ -201,6 +201,11 @@ class GameMap {
     const tile = this.getTile(x, y);
     return tile.walkable;
   }
+  
+  isDangerous(x, y) {
+    const tile = this.getTile(x, y);
+    return tile.type === 'lava';
+  }
 
   getMonsterAt(x, y) {
     return this.monsters.find(
@@ -260,8 +265,19 @@ class GameMap {
   }
 
   updateMonsters(player) {
-    // Remove dead monsters
-    this.monsters = this.monsters.filter((monster) => monster.hp > 0);
+    const config = GameConfig.get();
+    const despawnDist = config.monsters.despawnDistance;
+    
+    // Remove dead monsters and those too far from player
+    this.monsters = this.monsters.filter((monster) => {
+      if (monster.hp <= 0) return false;
+      
+      // Despawn monsters that are too far away
+      const dist = distance(player.x, player.y, monster.x, monster.y);
+      if (dist > despawnDist) return false;
+      
+      return true;
+    });
 
     // Update alive monsters
     for (const monster of this.monsters) {
@@ -269,7 +285,6 @@ class GameMap {
     }
 
     // Occasionally spawn new monsters
-    const config = GameConfig.get();
     if (
       Random.chance(config.monsters.spawnChance, player.x, player.y, Date.now())
     ) {

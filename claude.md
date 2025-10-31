@@ -129,6 +129,7 @@ mud-rune/
 ## Next Steps
 
 ### ✅ Step 1 - Tweaks (COMPLETED)
+
 ### ✅ Step 2 - Towns (COMPLETED)
 
 - ✅ Enhanced Game Over screen with detailed stats
@@ -140,17 +141,18 @@ mud-rune/
 
 ### Step 2 - Towns
 
-- Add towns, inns, shops
-- World generation should happen in layers, where first the terrain is generated, then structures are added in a second pass, using the same seed.
+- ✅ Add towns, inns, shops
+- ✅ World generation should happen in layers, where first the terrain is generated, then structures are added in a second pass, using the same seed.
 
-### Step 3 - Better world generation
+### Step 3 - Tweaks to towns
+
+- Add more shop items with variety from town to town, and increase inn price as you explore further from spawn.
+- Add a confirmation message showing the price to inns when interacting before sleeping.
+- Ensure the number of vertical lines in the console is fixed so the screen doesn't jump when new messages are added. This also means that messages should be removed before a new message is added to avoid the brief 6th message displaying which shifts the layout.
+
+### Step 4 - Better world generation
 
 - Dungeons - procedural generation using Binary Space Partition. There should be an entrance on the world map, and chests inside along with stronger monsters
 - World map terrain generation - A smooth random height map
   ├── Altitude above moutain threshold -> mountain
   └── Altitude below sea level threshold -> water or lava based on biome temperature
-
-### Step 4 - Possible additions
-
-- No HP gain from leveling up. Instead, player must find health upgrades in world
-- HP upgrades give a crystal with coordinates directing where to place the crystal to get the bonus HP. Crystals/pedastals spawn 1:1 within certain max distance of each other

@@ -21,11 +21,11 @@ class Structure {
   }
 
   containsPoint(x, y) {
-    return this.tiles.some(tile => tile.x === x && tile.y === y);
+    return this.tiles.some((tile) => tile.x === x && tile.y === y);
   }
 
   getEntranceAt(x, y) {
-    return this.entrances.find(e => e.x === x && e.y === y);
+    return this.entrances.find((e) => e.x === x && e.y === y);
   }
 }
 
@@ -34,37 +34,40 @@ class Town extends Structure {
     const townNumber = Math.floor(distance(0, 0, x, y) / 100) + 1;
     const name = generateTownName(seed, townNumber);
     super(x, y, StructureTypes.TOWN, name);
-    
+
     this.width = 15;
     this.height = 15;
     this.buildings = [];
     this.seed = seed;
-    
+
     this.generate();
   }
 
   generate() {
     const centerX = this.x;
     const centerY = this.y;
-    
+
     // First, create basic town layout
     for (let dy = -7; dy <= 7; dy++) {
       for (let dx = -7; dx <= 7; dx++) {
         const tileX = centerX + dx;
         const tileY = centerY + dy;
-        
+
         // Skip positions where shops/inns will be
         const isShopArea = dx >= -3 && dx <= -1 && dy >= -3 && dy <= -1;
         const isInnArea = dx >= 3 && dx <= 5 && dy >= -3 && dy <= -1;
-        
+
         if (isShopArea || isInnArea) {
           continue; // Skip these tiles, they'll be added by placeShop/placeInn
         }
-        
+
         // Town boundary (walls)
         if (Math.abs(dx) === 7 || Math.abs(dy) === 7) {
           // Add entrances at cardinal directions
-          if ((dx === 0 && Math.abs(dy) === 7) || (dy === 0 && Math.abs(dx) === 7)) {
+          if (
+            (dx === 0 && Math.abs(dy) === 7) ||
+            (dy === 0 && Math.abs(dx) === 7)
+          ) {
             this.tiles.push({
               x: tileX,
               y: tileY,
@@ -100,13 +103,15 @@ class Town extends Structure {
         }
       }
     }
-    
+
     // Place buildings inside town
     this.placeShop(centerX - 3, centerY - 3);
     this.placeInn(centerX + 3, centerY - 3);
-    
+
     // Override center tile with town sign
-    const signIndex = this.tiles.findIndex(t => t.x === centerX && t.y === centerY);
+    const signIndex = this.tiles.findIndex(
+      (t) => t.x === centerX && t.y === centerY
+    );
     if (signIndex >= 0) {
       this.tiles.splice(signIndex, 1);
     }
@@ -125,17 +130,18 @@ class Town extends Structure {
 
   placeShop(x, y) {
     const shop = {
-      x, y,
+      x,
+      y,
       type: 'shop',
       tiles: []
     };
-    
+
     // 3x3 shop
     for (let dy = 0; dy < 3; dy++) {
       for (let dx = 0; dx < 3; dx++) {
         const tileX = x + dx;
         const tileY = y + dy;
-        
+
         // Shop entrance (center bottom)
         if (dx === 1 && dy === 2) {
           this.tiles.push({
@@ -160,27 +166,28 @@ class Town extends Structure {
             description: 'Shop building'
           });
         }
-        
+
         shop.tiles.push({ x: tileX, y: tileY });
       }
     }
-    
+
     this.buildings.push(shop);
   }
 
   placeInn(x, y) {
     const inn = {
-      x, y,
+      x,
+      y,
       type: 'inn',
       tiles: []
     };
-    
+
     // 3x3 inn
     for (let dy = 0; dy < 3; dy++) {
       for (let dx = 0; dx < 3; dx++) {
         const tileX = x + dx;
         const tileY = y + dy;
-        
+
         // Inn entrance (center bottom)
         if (dx === 1 && dy === 2) {
           this.tiles.push({
@@ -205,11 +212,11 @@ class Town extends Structure {
             description: 'Inn building'
           });
         }
-        
+
         inn.tiles.push({ x: tileX, y: tileY });
       }
     }
-    
+
     this.buildings.push(inn);
   }
 }
@@ -217,19 +224,55 @@ class Town extends Structure {
 // Generate town names using seed
 function generateTownName(seed, townNumber) {
   const prefixes = [
-    'North', 'South', 'East', 'West', 'New', 'Old', 'Port', 'Fort',
-    'Glen', 'Stone', 'River', 'Mountain', 'Silver', 'Gold', 'Iron', 'Dragon'
+    'North',
+    'South',
+    'East',
+    'West',
+    'New',
+    'Old',
+    'Port',
+    'Fort',
+    'Glen',
+    'Stone',
+    'River',
+    'Mountain',
+    'Silver',
+    'Gold',
+    'Iron',
+    'Dragon'
   ];
-  
+
   const suffixes = [
-    'haven', 'port', 'burg', 'town', 'dale', 'ford', 'wood', 'field',
-    'gate', 'hold', 'watch', 'rest', 'crest', 'vale', 'brook', 'keep'
+    'haven',
+    'port',
+    'burg',
+    'town',
+    'dale',
+    'ford',
+    'wood',
+    'field',
+    'gate',
+    'hold',
+    'watch',
+    'rest',
+    'crest',
+    'vale',
+    'brook',
+    'keep'
   ];
-  
+
   // Use seed and town number to pick consistent names
-  const prefixIndex = Random.seededRandomInt(seed + townNumber * 1000, 0, prefixes.length - 1);
-  const suffixIndex = Random.seededRandomInt(seed + townNumber * 2000, 0, suffixes.length - 1);
-  
+  const prefixIndex = Random.seededRandomInt(
+    seed + townNumber * 1000,
+    0,
+    prefixes.length - 1
+  );
+  const suffixIndex = Random.seededRandomInt(
+    seed + townNumber * 2000,
+    0,
+    suffixes.length - 1
+  );
+
   return prefixes[prefixIndex] + suffixes[suffixIndex];
 }
 
@@ -241,7 +284,7 @@ class StructureGenerator {
     this.checkedChunks = new Set(); // Track which chunks we've checked
     this.townChunks = new Map(); // Store which chunks have towns
     this.chunkSize = 100; // 100x100 tile chunks
-    this.townChancePerChunk = 0.4; // 40% chance for a town per chunk
+    this.townChancePerChunk = 0.8; // 40% chance for a town per chunk
     this.minTownDistance = 80; // Minimum distance between towns
   }
 
@@ -255,38 +298,43 @@ class StructureGenerator {
   generateTownForChunk(chunkX, chunkY) {
     // Check if this chunk should have a town
     const chunkKey = `${chunkX},${chunkY}`;
-    
+
     // Already checked this chunk?
     if (this.checkedChunks.has(chunkKey)) {
       return this.townChunks.get(chunkKey) || null;
     }
-    
+
     this.checkedChunks.add(chunkKey);
-    
+
     // Use chunk coordinates for consistent random
     // Better hash function for chunk-based random
-    let hash = Math.abs((chunkX * 73856093) ^ (chunkY * 19349663) ^ (this.seed * 83492791));
+    let hash = Math.abs(
+      (chunkX * 73856093) ^ (chunkY * 19349663) ^ (this.seed * 83492791)
+    );
     hash = (hash >>> 0) % 2147483647; // Ensure positive 32-bit int
     const randValue = (hash % 100) / 100;
-    
+
     // Should this chunk have a town?
     if (randValue < this.townChancePerChunk) {
       // Generate town position within chunk
       const offsetX = Random.seededRandomInt(hash + 1, 20, 80);
       const offsetY = Random.seededRandomInt(hash + 2, 20, 80);
-      
+
       const townX = chunkX * this.chunkSize + offsetX;
       const townY = chunkY * this.chunkSize + offsetY;
-      
+
       // Check distance from other towns
       let tooClose = false;
       for (const [_, existingTown] of this.structures) {
-        if (distance(townX, townY, existingTown.x, existingTown.y) < this.minTownDistance) {
+        if (
+          distance(townX, townY, existingTown.x, existingTown.y) <
+          this.minTownDistance
+        ) {
           tooClose = true;
           break;
         }
       }
-      
+
       if (!tooClose) {
         // Create the town
         const townKey = `${townX},${townY}`;
@@ -296,7 +344,7 @@ class StructureGenerator {
         return { x: townX, y: townY, town };
       }
     }
-    
+
     this.townChunks.set(chunkKey, null); // Mark as checked with no town
     return null;
   }
@@ -304,37 +352,38 @@ class StructureGenerator {
   shouldGenerateTown(x, y) {
     // Get the chunk this position belongs to
     const { chunkX, chunkY } = this.getChunkCoords(x, y);
-    
+
     // Check the chunk and adjacent chunks for towns
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         const checkChunkX = chunkX + dx;
         const checkChunkY = chunkY + dy;
         const chunkKey = `${checkChunkX},${checkChunkY}`;
-        
+
         // Generate town for this chunk if not already checked
         if (!this.checkedChunks.has(chunkKey)) {
           this.generateTownForChunk(checkChunkX, checkChunkY);
         }
-        
+
         // Check if we're near a town in this chunk
         const townInfo = this.townChunks.get(chunkKey);
         if (townInfo && townInfo.town) {
           const dist = distance(x, y, townInfo.x, townInfo.y);
-          if (dist < 10) { // Within town area
+          if (dist < 10) {
+            // Within town area
             return townInfo.town;
           }
         }
       }
     }
-    
+
     return null;
   }
 
   getStructureTileAt(x, y) {
     // Check all structures for a tile at this position
     for (const structure of this.structures.values()) {
-      const tile = structure.tiles.find(t => t.x === x && t.y === y);
+      const tile = structure.tiles.find((t) => t.x === x && t.y === y);
       if (tile) {
         return { structure, tile };
       }

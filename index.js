@@ -311,6 +311,10 @@ class MudRune {
         this.player.gainXp(1);
         this.render();
         break;
+      case 'y':
+        this.player.gainXp(1000);
+        this.render();
+        break;
       case 'w':
       case '\u001b[A': // Up arrow
         this.movePlayer(0, -1);

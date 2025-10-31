@@ -2,6 +2,7 @@ const { Random, distance } = require('./utils');
 const Monster = require('./monster');
 const { GameConfig } = require('./config');
 const { StructureGenerator } = require('./structures');
+const { HeightMapGenerator } = require('./heightmap');
 
 class GameMap {
   constructor(seed) {
@@ -11,6 +12,7 @@ class GameMap {
     this.lastMonsterSpawn = Date.now();
     this.seed = seed || Math.floor(Math.random() * 1000000);
     this.structureGenerator = new StructureGenerator(this.seed);
+    this.heightMapGenerator = new HeightMapGenerator(this.seed);
   }
 
   getTile(x, y) {
@@ -37,6 +39,9 @@ class GameMap {
     
     // Check if we should generate a town nearby
     this.structureGenerator.shouldGenerateTown(x, y);
+    
+    // PASS 1: Use new height map generation
+    return this.generateTerrainTile(x, y);
 
     // PASS 1: Generate terrain
     // Use distance from origin to influence generation
@@ -112,6 +117,45 @@ class GameMap {
 
 
     // Cache the generated tile
+    this.tiles.set(key, tile);
+    return tile;
+  }
+  
+  generateTerrainTile(x, y) {
+    const key = `${x},${y}`;
+    
+    // Generate terrain using height map
+    const terrain = this.heightMapGenerator.getTerrainType(x, y);
+    
+    // Convert terrain to tile format
+    let tile = {
+      x,
+      y,
+      type: terrain.type,
+      symbol: terrain.symbol,
+      walkable: terrain.walkable,
+      description: terrain.description,
+      height: terrain.height,
+      temperature: terrain.temperature
+    };
+    
+    // Set color based on terrain type
+    const colorMap = {
+      water: '\x1b[94m',        // Blue
+      lava: '\x1b[91m',         // Bright Red
+      beach: '\x1b[93m',        // Yellow
+      desert: '\x1b[33m',       // Brown/Yellow
+      plains: '\x1b[37m',       // White
+      savanna: '\x1b[33m',      // Brown
+      forest: '\x1b[32m',       // Green
+      jungle: '\x1b[92m',       // Bright Green
+      hills: '\x1b[90m',        // Gray
+      mountain: '\x1b[90m',     // Gray
+      peak: '\x1b[97m'          // Bright White
+    };
+    
+    tile.color = colorMap[terrain.type] || '\x1b[37m';
+    
     this.tiles.set(key, tile);
     return tile;
   }
@@ -227,6 +271,11 @@ class GameMap {
       
       return true;
     });
+    
+    // Periodically prune height map cache to prevent memory bloat
+    if (Math.random() < 0.01) { // 1% chance each update
+      this.heightMapGenerator.pruneCache(player.x, player.y, 150);
+    }
 
     // Update alive monsters
     for (const monster of this.monsters) {

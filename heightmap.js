@@ -6,22 +6,22 @@ class HeightMapGenerator {
     this.seed = seed;
     this.cache = new Map(); // Cache generated values
     
-    // Configuration
-    this.scale = 0.015; // Zoom level of the noise (smaller = larger features)
-    this.octaves = 5; // Number of noise layers
-    this.persistence = 0.45; // How much each octave contributes
-    this.lacunarity = 2.1; // How much detail is added with each octave
+    // Configuration  
+    this.scale = 0.1; // Zoom level of the noise (higher = smaller features, more variety)
+    this.octaves = 4; // Number of noise layers
+    this.persistence = 0.5; // How much each octave contributes
+    this.lacunarity = 2.0; // How much detail is added with each octave
     
     // Terrain thresholds (adjusted for better distribution)
     this.thresholds = {
-      deepWater: 0.35,
-      shallowWater: 0.45,
-      beach: 0.48,
-      plains: 0.52,
-      forest: 0.58,
-      hills: 0.63,
-      mountains: 0.68,
-      peaks: 0.75
+      deepWater: 0.28,
+      shallowWater: 0.35,
+      beach: 0.40,
+      plains: 0.48,
+      forest: 0.55,
+      hills: 0.62,
+      mountains: 0.70,
+      peaks: 0.78
     };
     
     // Temperature settings
@@ -104,9 +104,9 @@ class HeightMapGenerator {
       this.seed
     );
     
-    // Apply slight redistribution for more interesting terrain
-    // This pushes values slightly toward the middle to create more land
-    const redistributed = 0.5 + (height - 0.5) * 0.8;
+    // Apply redistribution curve for better terrain variety
+    // Push values up to create more land and variety
+    const redistributed = Math.pow(height, 0.7);
     
     this.cache.set(key, redistributed);
     return redistributed;
@@ -120,10 +120,8 @@ class HeightMapGenerator {
       return this.cache.get(key);
     }
     
-    // Base temperature on Y coordinate (colder at top/bottom, warmer at equator)
-    const latitudeTemp = 1.0 - Math.abs(y / 200) % 2; // Repeating temperature bands
-    
-    // Add noise for variation
+    // Generate temperature primarily from noise, not latitude
+    // This creates varied temperature zones independent of Y coordinate
     const tempNoise = this.fractalNoise(
       x, y,
       this.temperatureScale,
@@ -133,8 +131,11 @@ class HeightMapGenerator {
       this.seed + 5000
     );
     
-    // Combine latitude and noise (70% latitude, 30% noise)
-    const temperature = latitudeTemp * 0.7 + tempNoise * 0.3;
+    // Optional: Add slight latitude influence (10%)
+    const latitudeFactor = 1.0 - Math.min(Math.abs(y / 500), 1.0);
+    
+    // Combine: 90% noise, 10% latitude
+    const temperature = tempNoise * 0.9 + latitudeFactor * 0.1;
     
     this.cache.set(key, temperature);
     return temperature;
@@ -142,8 +143,15 @@ class HeightMapGenerator {
   
   // Get terrain type based on height and temperature
   getTerrainType(x, y) {
-    const height = this.getHeight(x, y);
+    let height = this.getHeight(x, y);
     const temperature = this.getTemperature(x, y);
+    
+    // Spawn protection: ensure walkable terrain near origin
+    const distFromSpawn = Math.sqrt(x * x + y * y);
+    if (distFromSpawn < 15) {
+      // Force height to walkable range (plains/forest level)
+      height = Math.max(0.42, Math.min(0.65, height));
+    }
     
     // Water/Lava determination
     if (height < this.thresholds.shallowWater) {

@@ -146,7 +146,15 @@ class MudRune {
           process.stdin.setRawMode(true);
         }
 
-        const seed = answer.trim() || Math.floor(Math.random() * 1000000);
+        let seed = answer.trim();
+        if (seed) {
+          seed = parseInt(seed, 10);
+          if (isNaN(seed)) {
+            seed = Math.floor(Math.random() * 1000000);
+          }
+        } else {
+          seed = Math.floor(Math.random() * 1000000);
+        }
         this.startNewGame(seed);
       });
     }, 100);

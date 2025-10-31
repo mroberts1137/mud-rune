@@ -1,5 +1,9 @@
 #!/usr/bin/env node
-const { HeightMapGenerator } = require('./heightmap');
+const { HeightMapGenerator } = require('../heightmap');
+const { GameConfig } = require('../config');
+
+// Initialize config
+GameConfig.initialize('normal');
 
 console.log('='.repeat(60));
 console.log('MUD RUNE - Terrain Generation Verification');

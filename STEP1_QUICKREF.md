@@ -20,12 +20,15 @@
 - **Strategy**: Sometimes shortcuts through lava are worth the damage
 
 ### 📊 XP System Changes
-- **Cumulative XP**: XP no longer resets when you level up
-- **Example Progression**:
-  - Level 2: Need 10 total XP
-  - Level 3: Need 25 total XP (10 + 15)
-  - Level 4: Need 47 total XP (25 + 22)
-- **Display**: Shows current XP / next level threshold
+- **Fully Cumulative**: Both current XP and level thresholds are totals
+- **Level Thresholds** (Total XP needed):
+  - Level 2: 10 XP
+  - Level 3: 25 XP
+  - Level 4: 47 XP
+  - Level 5: 80 XP
+- **Progress Bar**: Shows only current level progress
+- **Display Format**: `currentLevel/needed (Total: totalXP)`
+  - Example at Level 3 with 32 XP: `7/22 (Total: 32)`
 - **Game Over**: See your total XP earned
 
 ### ⚔️ Combat Messages

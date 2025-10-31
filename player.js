@@ -14,8 +14,9 @@ class Player {
         this.attack = playerCfg.startingAttack;
         this.strength = playerCfg.startingStrength;
         this.defense = playerCfg.startingDefense;
-        this.xp = 0;
-        this.xpToNext = playerCfg.xpToNextBase;
+        this.xp = 0;  // Total XP earned
+        this.xpToNext = playerCfg.xpToNextBase;  // Total XP needed for next level
+        this.xpForCurrentLevel = 0;  // Total XP that was needed for current level
         this.gold = playerCfg.startingGold;
         this.inventory = [];
         this.selectedItem = 0;
@@ -53,7 +54,7 @@ class Player {
         this.xp += amount;
         let leveled = false;
         
-        // XP is now cumulative - check if we have enough for next level
+        // Check if total XP reaches the total needed for next level
         while (this.xp >= this.xpToNext) {
             this.levelUp();
             leveled = true;
@@ -83,9 +84,15 @@ class Player {
         this.strength += strengthGain;
         this.defense += defenseGain;
         
-        // Update XP requirement for next level (cumulative system)
-        const prevXpToNext = this.xpToNext;
-        this.xpToNext = Math.floor(this.xpToNext * playerCfg.xpScalingFactor);
+        // Calculate XP thresholds for next level
+        // Store the current threshold as the requirement for the level we just reached
+        this.xpForCurrentLevel = this.xpToNext;
+        
+        // Calculate the incremental XP needed for the next level
+        const incrementalXpForNext = Math.floor(playerCfg.xpToNextBase * Math.pow(playerCfg.xpScalingFactor, this.level - 1));
+        
+        // Total XP needed for next level = current threshold + incremental
+        this.xpToNext = this.xpForCurrentLevel + incrementalXpForNext;
         
         return {
             hpGain,
@@ -216,13 +223,26 @@ class Player {
         return this.strength + (weapon ? weapon.strength : 0);
     }
     
+    getCurrentLevelXp() {
+        // XP earned within the current level (for progress bar)
+        return this.xp - this.xpForCurrentLevel;
+    }
+    
+    getXpNeededForCurrentLevel() {
+        // Total XP needed to go from current level to next
+        return this.xpToNext - this.xpForCurrentLevel;
+    }
+    
     getStatus() {
         return {
             level: this.level,
             hp: this.hp,
             maxHp: this.maxHp,
-            xp: this.xp,
-            xpToNext: this.xpToNext,
+            xp: this.xp,  // Total XP
+            xpToNext: this.xpToNext,  // Total XP needed for next level
+            xpForCurrentLevel: this.xpForCurrentLevel,  // Total XP that was needed for current level
+            currentLevelXp: this.getCurrentLevelXp(),  // XP within current level
+            xpNeededForCurrentLevel: this.getXpNeededForCurrentLevel(),  // XP needed from current to next
             gold: this.gold,
             attack: this.getTotalAttack(),
             strength: this.getTotalStrength(),

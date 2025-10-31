@@ -42,15 +42,17 @@ This release implements all the tweaks from **Step 1** of the Next Steps section
 - **Configuration**: `config.js → base.world.lavaDamage`
 
 ### 4. Cumulative XP System 📊
-- **XP No Longer Resets**: XP accumulates across all levels
-- **Cleaner Progression**: XP bar shows progress to next level threshold
-- **Better Tracking**: Total XP displayed on Game Over screen
+- **XP Is Fully Cumulative**: Total XP earned and total XP needed for next level
+- **Clear Progress Display**: XP bar shows progress within current level
+- **Better Tracking**: Shows both level progress and total XP
 - **Implementation**:
-  - XP requirements still scale per level (1.5x multiplier)
-  - Level 2: 10 XP
-  - Level 3: 15 XP (total 25)
-  - Level 4: 22 XP (total 47)
-  - And so on...
+  - XP thresholds are cumulative totals
+  - Level 2: 10 total XP needed
+  - Level 3: 25 total XP needed (10 + 15)
+  - Level 4: 47 total XP needed (25 + 22)
+  - Level 5: 80 total XP needed (47 + 33)
+  - Progress bar shows only current level progress (e.g., 5/22 for level 3)
+  - Display format: `5/22 (Total: 30)`
 
 ### 5. Combat Display Improvements ⚔️
 - **Removed Hit Probability Display**: Combat messages no longer show percentage chances

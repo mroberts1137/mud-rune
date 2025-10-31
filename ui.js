@@ -121,13 +121,14 @@ ${Colors.RESET}`);
         const weaponName = weapon ? weapon.name : "Fists";
         
         const hpBar = this.createBar(status.hp, status.maxHp, uiCfg.hpBarLength, '█', '░');
-        const xpBar = this.createBar(status.xp, status.xpToNext, uiCfg.xpBarLength, '▓', '░');
+        // XP bar shows progress within current level
+        const xpBar = this.createBar(status.currentLevelXp, status.xpNeededForCurrentLevel, uiCfg.xpBarLength, '▓', '░');
         
         return `
 ${Colors.BOLD}=== PLAYER STATUS ===${Colors.RESET}
 Level: ${Colors.YELLOW}${status.level}${Colors.RESET} | Position: (${status.position.x}, ${status.position.y})
 HP: ${Colors.RED}${hpBar}${Colors.RESET} ${status.hp}/${status.maxHp}
-XP: ${Colors.GREEN}${xpBar}${Colors.RESET} ${status.xp}/${status.xpToNext}
+XP: ${Colors.GREEN}${xpBar}${Colors.RESET} ${status.currentLevelXp}/${status.xpNeededForCurrentLevel} (Total: ${status.xp})
 Gold: ${Colors.BRIGHT_YELLOW}${status.gold}${Colors.RESET} coins
 Attack: ${Colors.CYAN}${status.attack}${Colors.RESET} | Strength: ${Colors.MAGENTA}${status.strength}${Colors.RESET} | Defense: ${Colors.BLUE}${status.defense}${Colors.RESET}
 Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}

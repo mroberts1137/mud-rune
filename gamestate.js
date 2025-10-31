@@ -22,6 +22,7 @@ class GameState {
                 defense: player.defense,
                 xp: player.xp,
                 xpToNext: player.xpToNext,
+                xpForCurrentLevel: player.xpForCurrentLevel,
                 gold: player.gold,
                 inventory: player.inventory,
                 selectedItem: player.selectedItem,

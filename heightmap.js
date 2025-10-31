@@ -1,8 +1,24 @@
-// Height map generation for terrain
+/**
+ * Height Map Generator
+ * 
+ * Generates realistic terrain using fractal noise and temperature systems.
+ * Creates varied biomes with height-based terrain types and temperature zones.
+ * 
+ * @module heightmap
+ */
+
 const { Random, distance } = require('./utils');
 const { GameConfig } = require('./config');
 
+/**
+ * Generates terrain using height maps and temperature
+ * @class
+ */
 class HeightMapGenerator {
+  /**
+   * Create a height map generator
+   * @param {number} seed - World seed for deterministic generation
+   */
   constructor(seed) {
     this.seed = seed;
     this.cache = new Map(); // Cache generated values

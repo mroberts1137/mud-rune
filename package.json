@@ -1,7 +1,7 @@
 {
   "name": "mud-rune",
-  "version": "2.4.0",
-  "description": "ASCII dungeon crawling RPG with procedural generation",
+  "version": "2.5.0",
+  "description": "Terminal-based roguelike RPG with infinite procedural generation",
   "main": "main.js",
   "scripts": {
     "start": "node main.js",

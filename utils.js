@@ -23,6 +23,16 @@ class Random {
     static chance(probability, x, y, offset = 0) {
         return this.seededRandom(x, y, offset) < probability;
     }
+    
+    static seededRandomInt(seed, min, max) {
+        // Generate a random integer from seed
+        let hash = seed * 2654435761;
+        hash = ((hash >>> 16) ^ hash) * 0x45d9f3b;
+        hash = ((hash >>> 16) ^ hash) * 0x45d9f3b;
+        hash = (hash >>> 16) ^ hash;
+        const normalized = Math.abs(hash) / 2147483648;
+        return Math.floor(normalized * (max - min + 1)) + min;
+    }
 }
 
 class Colors {

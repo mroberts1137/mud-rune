@@ -205,6 +205,7 @@ ${Colors.CYAN}E${Colors.RESET}: Equip Weapon
 ${Colors.CYAN}Tab${Colors.RESET}: Cycle Items
 ${Colors.CYAN}Space${Colors.RESET}: Use Consumable
 ${Colors.CYAN}X${Colors.RESET}: Drop Item
+${Colors.CYAN}Enter${Colors.RESET}: Interact (Shop/Inn)
 ${Colors.CYAN}P${Colors.RESET}: Save Game
 ${Colors.CYAN}Q${Colors.RESET}: Main Menu
 `;

@@ -139,6 +139,25 @@ const CONFIG = {
       // Progress bars
       hpBarLength: 20, // HP bar length in characters
       xpBarLength: 20 // XP bar length in characters
+    },
+
+    // Town and structure parameters
+    structures: {
+      townSpacing: 100, // Distance between towns
+      innCost: 10, // Gold cost to rest at inn
+      
+      // Shop prices
+      shopMarkup: 2.0, // Sell price = base * markup
+      shopSellback: 0.5, // Buy price = sell price * sellback
+      
+      // Shop inventory
+      shopItems: [
+        { name: 'Health Potion', type: 'consumable', healing: 10, price: 10 },
+        { name: 'Greater Health Potion', type: 'consumable', healing: 25, price: 30 },
+        { name: 'Iron Sword', type: 'weapon', attack: 3, strength: 3, price: 25 },
+        { name: 'Steel Sword', type: 'weapon', attack: 5, strength: 5, price: 50 },
+        { name: 'Silver Blade', type: 'weapon', attack: 8, strength: 8, price: 100 }
+      ]
     }
   },
 

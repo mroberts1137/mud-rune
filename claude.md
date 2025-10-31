@@ -110,15 +110,26 @@ mud-rune/
   - **Enhanced Game Over screen**: Detailed final stats including XP, gold, distance, and equipment
   - **Inventory system**: 20 item limit with drop functionality (X key)
   - **Lava damage**: Walking on lava now deals 5 HP damage per tile
-  - **Cumulative XP**: XP no longer resets on level up, accumulates across all levels
+  - **Cumulative XP**: XP properly tracks total values with level-specific progress display
   - **Cleaner combat**: Removed hit probability display from combat messages
   - **Monster despawning**: Automatically remove monsters beyond 40 tiles from player
   - **Better item handling**: Loot drops on ground if inventory is full
   - **Quality of life**: Inventory count display, improved UI messages
+  - **XP Fix**: Corrected XP system to use cumulative totals properly
+- 2024-12-XX: Version 2.2 - Step 2 Towns completed:
+  - **Two-pass world generation**: Terrain generated first, then structures using same seed
+  - **Town system**: Towns spawn every 100 tiles with walls, entrances, and buildings
+  - **Safe zones**: Monsters cannot spawn in towns
+  - **Shop system**: Buy items with gold - potions and weapons available
+  - **Inn system**: Rest to restore HP for 10 gold
+  - **Interactive tiles**: Enter key to interact with shops and inns
+  - **Unique names**: Each town has procedurally generated name based on seed
+  - **Structure generator**: Efficient on-demand structure generation
 
 ## Next Steps
 
 ### ✅ Step 1 - Tweaks (COMPLETED)
+### ✅ Step 2 - Towns (COMPLETED)
 
 - ✅ Enhanced Game Over screen with detailed stats
 - ✅ Inventory limit (20 items) and "drop item" option (X key)

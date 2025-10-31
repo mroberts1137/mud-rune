@@ -1,13 +1,16 @@
 const { Random, distance } = require('./utils');
 const Monster = require('./monster');
 const { GameConfig } = require('./config');
+const { StructureGenerator } = require('./structures');
 
 class GameMap {
-  constructor() {
+  constructor(seed) {
     this.tiles = new Map(); // Store only non-default tiles
     this.monsters = [];
     this.items = [];
     this.lastMonsterSpawn = Date.now();
+    this.seed = seed || Math.floor(Math.random() * 1000000);
+    this.structureGenerator = new StructureGenerator(this.seed);
   }
 
   getTile(x, y) {
@@ -16,13 +19,26 @@ class GameMap {
       return this.tiles.get(key);
     }
 
-    // Generate tile procedurally
+    // Two-pass generation:
+    // Pass 1: Generate terrain
+    // Pass 2: Add structures (towns, shops, inns)
     return this.generateTile(x, y);
   }
 
   generateTile(x, y) {
     const key = `${x},${y}`;
 
+    // PASS 2: Check for structures first (towns, shops, inns)
+    const structureTile = this.structureGenerator.getStructureTileAt(x, y);
+    if (structureTile) {
+      this.tiles.set(key, structureTile.tile);
+      return structureTile.tile;
+    }
+    
+    // Check if we should generate a town nearby
+    this.structureGenerator.shouldGenerateTown(x, y);
+
+    // PASS 1: Generate terrain
     // Use distance from origin to influence generation
     const distFromOrigin = distance(0, 0, x, y);
 
@@ -206,6 +222,19 @@ class GameMap {
     const tile = this.getTile(x, y);
     return tile.type === 'lava';
   }
+  
+  isInTown(x, y) {
+    const structure = this.structureGenerator.getStructureAt(x, y);
+    return structure && structure.type === 'town';
+  }
+  
+  getInteractableTileAt(x, y) {
+    const tile = this.getTile(x, y);
+    if (tile && tile.interact) {
+      return tile;
+    }
+    return null;
+  }
 
   getMonsterAt(x, y) {
     return this.monsters.find(
@@ -252,7 +281,8 @@ class GameMap {
       const x = Math.round(playerX + Math.cos(angle) * distanceFromPlayer);
       const y = Math.round(playerY + Math.sin(angle) * distanceFromPlayer);
 
-      if (this.isWalkable(x, y) && !this.getMonsterAt(x, y)) {
+      // Don't spawn in towns (safe zones)
+      if (this.isWalkable(x, y) && !this.getMonsterAt(x, y) && !this.isInTown(x, y)) {
         const distFromOrigin = distance(0, 0, x, y);
         const monster = new Monster(x, y, playerLevel, distFromOrigin);
         this.monsters.push(monster);

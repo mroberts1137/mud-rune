@@ -109,11 +109,7 @@ class GameMap {
       }
     }
 
-    // Treasure and special items - DISABLED FOR NOW
-    // Will be replaced with shop system later
-    // if (tile.walkable && Random.chance(0.008, x, y, 3)) {
-    //     this.generateTreasure(x, y);
-    // }
+
 
     // Cache the generated tile
     this.tiles.set(key, tile);
@@ -134,84 +130,7 @@ class GameMap {
     );
   }
 
-  generateTreasure(x, y) {
-    const distFromOrigin = distance(0, 0, x, y);
-    const treasureLevel = Math.floor(distFromOrigin / 10) + 1;
 
-    const treasureTypes = [
-      // Common items
-      {
-        name: 'Health Potion',
-        type: 'consumable',
-        healing: 10 + treasureLevel * 2,
-        rarity: 0.4,
-        symbol: '!',
-        color: '\x1b[91m'
-      },
-      {
-        name: 'Mana Potion',
-        type: 'consumable',
-        healing: 5 + treasureLevel,
-        rarity: 0.3,
-        symbol: '!',
-        color: '\x1b[94m'
-      },
-      // Weapons
-      {
-        name: `Iron Sword +${treasureLevel}`,
-        type: 'weapon',
-        attack: 2 + treasureLevel,
-        strength: 2 + Math.floor(treasureLevel / 2),
-        rarity: 0.2,
-        symbol: '/',
-        color: '\x1b[37m'
-      },
-      {
-        name: `Steel Dagger +${treasureLevel}`,
-        type: 'weapon',
-        attack: 3 + treasureLevel,
-        strength: 1 + treasureLevel,
-        rarity: 0.2,
-        symbol: '/',
-        color: '\x1b[96m'
-      },
-      // Rare items
-      {
-        name: `Magic Sword +${treasureLevel + 1}`,
-        type: 'weapon',
-        attack: 4 + treasureLevel,
-        strength: 3 + treasureLevel,
-        rarity: 0.05,
-        symbol: '/',
-        color: '\x1b[95m'
-      }
-    ];
-
-    // Select treasure based on rarity
-    const rand = Random.seededRandom(x, y, 100);
-    let cumulativeRarity = 0;
-
-    for (const treasure of treasureTypes) {
-      cumulativeRarity += treasure.rarity;
-      if (rand <= cumulativeRarity) {
-        this.items.push({
-          x,
-          y,
-          item: {
-            name: treasure.name,
-            type: treasure.type,
-            attack: treasure.attack || 0,
-            strength: treasure.strength || 0,
-            healing: treasure.healing || 0,
-            description: `Found treasure: ${treasure.name}`
-          },
-          symbol: treasure.symbol,
-          color: treasure.color
-        });
-        break;
-      }
-    }
-  }
 
   isWalkable(x, y) {
     const tile = this.getTile(x, y);

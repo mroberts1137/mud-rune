@@ -143,7 +143,6 @@ const CONFIG = {
 
     // Town and structure parameters
     structures: {
-      townSpacing: 100, // Distance between towns
       innCost: 10, // Gold cost to rest at inn
       
       // Shop prices

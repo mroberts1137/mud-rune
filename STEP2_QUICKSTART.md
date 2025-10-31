@@ -2,18 +2,19 @@
 
 ## 🏘️ Finding Towns
 
-**Towns spawn every 100 tiles** from the origin in a grid pattern.
+**Towns are randomly placed** throughout the world.
 
-**Closest towns from spawn (0,0)**:
-- North: (0, 100)
-- South: (0, -100)
-- East: (100, 0)
-- West: (-100, 0)
+**Finding Your First Town**:
+- The closest town is typically 80-150 tiles from spawn
+- Check your coordinates (press I) to navigate
+- Look for town walls (`█`) and entrances (`▒`)
+- Towns are safe zones - no monsters inside!
 
 **Travel Tips**:
-- Walk straight in any cardinal direction
-- Watch for town walls (`█`) and entrances (`▒`)
-- Towns are safe zones - no monsters inside!
+- Explore in different directions
+- Each world has 20 towns scattered around
+- Minimum 80 tiles between towns
+- Same seed = same town locations
 
 ---
 

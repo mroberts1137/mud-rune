@@ -45,10 +45,12 @@ The world now generates in two passes using the same seed:
 - Four entrances (N, S, E, W)
 
 **Town Generation**:
-- Spawns every 100 tiles on a grid
+- Randomly placed with minimum 80 tiles between towns
+- 20 pre-generated town locations per world
 - Unique names generated from seed
 - Examples: "Southcrest", "Silverhold", "Mountainwatch"
 - Consistent generation (same seed = same towns)
+- Closest town typically 80-150 tiles from spawn
 
 **Town Layout**:
 ```

@@ -44,16 +44,22 @@ class Town extends Structure {
   }
 
   generate() {
-    // Generate town layout
     const centerX = this.x;
     const centerY = this.y;
     
-    // Create town square (safe zone with floor tiles)
+    // First, create basic town layout
     for (let dy = -7; dy <= 7; dy++) {
       for (let dx = -7; dx <= 7; dx++) {
         const tileX = centerX + dx;
         const tileY = centerY + dy;
-        const distFromCenter = Math.abs(dx) + Math.abs(dy);
+        
+        // Skip positions where shops/inns will be
+        const isShopArea = dx >= -3 && dx <= -1 && dy >= -3 && dy <= -1;
+        const isInnArea = dx >= 3 && dx <= 5 && dy >= -3 && dy <= -1;
+        
+        if (isShopArea || isInnArea) {
+          continue; // Skip these tiles, they'll be added by placeShop/placeInn
+        }
         
         // Town boundary (walls)
         if (Math.abs(dx) === 7 || Math.abs(dy) === 7) {
@@ -99,7 +105,11 @@ class Town extends Structure {
     this.placeShop(centerX - 3, centerY - 3);
     this.placeInn(centerX + 3, centerY - 3);
     
-    // Place town sign at center
+    // Override center tile with town sign
+    const signIndex = this.tiles.findIndex(t => t.x === centerX && t.y === centerY);
+    if (signIndex >= 0) {
+      this.tiles.splice(signIndex, 1);
+    }
     this.tiles.push({
       x: centerX,
       y: centerY,
@@ -109,7 +119,7 @@ class Town extends Structure {
       walkable: true,
       description: `Welcome to ${this.name}`,
       interact: true,
-      interactMessage: `Welcome to ${this.name}! Press S for shop, I for inn.`
+      interactMessage: `Welcome to ${this.name}! Visit the shop (S) or inn (I)!`
     });
   }
 
@@ -228,31 +238,65 @@ class StructureGenerator {
   constructor(seed) {
     this.seed = seed;
     this.structures = new Map(); // key: "x,y" -> structure
-    this.townSpacing = 100; // Distance between towns
+    this.townLocations = [];
+    this.minTownDistance = 80; // Minimum distance between towns
+    this.maxTownDistance = 150; // Maximum distance for town generation
+    this.townChance = 0.002; // Chance per chunk to generate a town
+    this.generateTownLocations();
+  }
+
+  generateTownLocations() {
+    // Pre-generate some town locations using the seed
+    // This ensures consistent town placement
+    const numTowns = 20; // Generate locations for 20 towns
+    
+    for (let i = 0; i < numTowns; i++) {
+      let attempts = 0;
+      let placed = false;
+      
+      while (!placed && attempts < 50) {
+        // Generate a random position based on seed
+        const angle = Random.seededRandomInt(this.seed + i * 1000, 0, 360) * Math.PI / 180;
+        const dist = Random.seededRandomInt(this.seed + i * 2000, 50, 300) + (i * 30);
+        
+        const x = Math.round(Math.cos(angle) * dist);
+        const y = Math.round(Math.sin(angle) * dist);
+        
+        // Check distance from other towns
+        let tooClose = false;
+        for (const loc of this.townLocations) {
+          if (distance(x, y, loc.x, loc.y) < this.minTownDistance) {
+            tooClose = true;
+            break;
+          }
+        }
+        
+        if (!tooClose) {
+          this.townLocations.push({ x, y, index: i });
+          placed = true;
+        }
+        
+        attempts++;
+      }
+    }
   }
 
   shouldGenerateTown(x, y) {
-    // Towns spawn at regular intervals on a grid
-    const gridSize = this.townSpacing;
-    
-    // Check if this is near a town spawn point
-    const nearestTownX = Math.round(x / gridSize) * gridSize;
-    const nearestTownY = Math.round(y / gridSize) * gridSize;
-    
-    // Is this close to a town center?
-    const distToTownCenter = distance(x, y, nearestTownX, nearestTownY);
-    
-    // Generate town if we're within range of town center
-    if (distToTownCenter < 10) {
-      const key = `${nearestTownX},${nearestTownY}`;
+    // Check if we're near any town location
+    for (const loc of this.townLocations) {
+      const dist = distance(x, y, loc.x, loc.y);
       
-      // Check if town already generated
-      if (!this.structures.has(key)) {
-        const town = new Town(nearestTownX, nearestTownY, this.seed);
-        this.structures.set(key, town);
+      if (dist < 10) { // Within town generation range
+        const key = `${loc.x},${loc.y}`;
+        
+        // Check if town already generated
+        if (!this.structures.has(key)) {
+          const town = new Town(loc.x, loc.y, this.seed + loc.index);
+          this.structures.set(key, town);
+        }
+        
+        return this.structures.get(key);
       }
-      
-      return this.structures.get(key);
     }
     
     return null;

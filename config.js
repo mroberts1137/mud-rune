@@ -114,7 +114,44 @@ const CONFIG = {
 
       // Treasure parameters (currently disabled)
       treasureChance: 0.008, // Chance for treasure per tile
-      treasureMinDistance: 5 // Minimum distance for treasure
+      treasureMinDistance: 5, // Minimum distance for treasure
+      
+      viewDistance: 10, // How far player can see
+      
+      // Height map terrain generation
+      terrain: {
+        scale: 0.1, // Noise scale (higher = more detail)
+        octaves: 4, // Number of noise layers
+        persistence: 0.5, // Amplitude decrease per octave
+        lacunarity: 2.0, // Frequency increase per octave
+        redistribution: 0.7, // Power curve for land/water balance
+        
+        // Terrain type thresholds
+        thresholds: {
+          deepWater: 0.25,     // 0.00 - 0.25
+          shallowWater: 0.33,  // 0.25 - 0.33
+          beach: 0.40,         // 0.33 - 0.40
+          plains: 0.48,        // 0.40 - 0.48
+          forest: 0.55,        // 0.48 - 0.55
+          hills: 0.62,         // 0.55 - 0.62
+          mountains: 0.68,     // 0.62 - 0.68  (lowered from 0.70)
+          peaks: 0.76          // 0.68 - 0.76  (lowered from 0.78)
+        },
+        
+        // Temperature system
+        temperature: {
+          scale: 0.03,
+          octaves: 2,
+          noiseWeight: 0.9,     // 90% noise-based
+          latitudeWeight: 0.1,  // 10% latitude-based
+          hotThreshold: 0.6     // Above this = hot biomes
+        },
+        
+        // Spawn protection
+        spawnProtectionRadius: 15,
+        spawnMinHeight: 0.42,
+        spawnMaxHeight: 0.65
+      }
     },
 
     // Combat system

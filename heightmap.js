@@ -1,32 +1,41 @@
 // Height map generation for terrain
-const { Random } = require('./utils');
+const { Random, distance } = require('./utils');
+const { GameConfig } = require('./config');
 
 class HeightMapGenerator {
   constructor(seed) {
     this.seed = seed;
     this.cache = new Map(); // Cache generated values
     
-    // Configuration  
-    this.scale = 0.1; // Zoom level of the noise (higher = smaller features, more variety)
-    this.octaves = 4; // Number of noise layers
-    this.persistence = 0.5; // How much each octave contributes
-    this.lacunarity = 2.0; // How much detail is added with each octave
+    // Load configuration from config system
+    this.loadConfig();
+  }
+  
+  loadConfig() {
+    const config = GameConfig.get();
+    const terrain = config.world.terrain;
     
-    // Terrain thresholds (adjusted for better distribution)
-    this.thresholds = {
-      deepWater: 0.28,
-      shallowWater: 0.35,
-      beach: 0.40,
-      plains: 0.48,
-      forest: 0.55,
-      hills: 0.62,
-      mountains: 0.70,
-      peaks: 0.78
-    };
+    // Noise parameters
+    this.scale = terrain.scale;
+    this.octaves = terrain.octaves;
+    this.persistence = terrain.persistence;
+    this.lacunarity = terrain.lacunarity;
+    this.redistribution = terrain.redistribution;
+    
+    // Terrain thresholds
+    this.thresholds = terrain.thresholds;
     
     // Temperature settings
-    this.temperatureScale = 0.03;
-    this.temperatureOctaves = 2;
+    this.temperatureScale = terrain.temperature.scale;
+    this.temperatureOctaves = terrain.temperature.octaves;
+    this.temperatureNoiseWeight = terrain.temperature.noiseWeight;
+    this.temperatureLatitudeWeight = terrain.temperature.latitudeWeight;
+    this.hotThreshold = terrain.temperature.hotThreshold;
+    
+    // Spawn protection
+    this.spawnProtectionRadius = terrain.spawnProtectionRadius;
+    this.spawnMinHeight = terrain.spawnMinHeight;
+    this.spawnMaxHeight = terrain.spawnMaxHeight;
   }
   
   // Generate smooth noise value at given coordinates
@@ -105,8 +114,7 @@ class HeightMapGenerator {
     );
     
     // Apply redistribution curve for better terrain variety
-    // Push values up to create more land and variety
-    const redistributed = Math.pow(height, 0.7);
+    const redistributed = Math.pow(height, this.redistribution);
     
     this.cache.set(key, redistributed);
     return redistributed;
@@ -131,11 +139,12 @@ class HeightMapGenerator {
       this.seed + 5000
     );
     
-    // Optional: Add slight latitude influence (10%)
+    // Optional: Add slight latitude influence
     const latitudeFactor = 1.0 - Math.min(Math.abs(y / 500), 1.0);
     
-    // Combine: 90% noise, 10% latitude
-    const temperature = tempNoise * 0.9 + latitudeFactor * 0.1;
+    // Combine noise and latitude based on config
+    const temperature = tempNoise * this.temperatureNoiseWeight + 
+                       latitudeFactor * this.temperatureLatitudeWeight;
     
     this.cache.set(key, temperature);
     return temperature;
@@ -147,16 +156,16 @@ class HeightMapGenerator {
     const temperature = this.getTemperature(x, y);
     
     // Spawn protection: ensure walkable terrain near origin
-    const distFromSpawn = Math.sqrt(x * x + y * y);
-    if (distFromSpawn < 15) {
-      // Force height to walkable range (plains/forest level)
-      height = Math.max(0.42, Math.min(0.65, height));
+    const distFromSpawn = distance(0, 0, x, y);
+    if (distFromSpawn < this.spawnProtectionRadius) {
+      // Force height to walkable range
+      height = Math.max(this.spawnMinHeight, Math.min(this.spawnMaxHeight, height));
     }
     
     // Water/Lava determination
     if (height < this.thresholds.shallowWater) {
       // Deep water or lava based on temperature
-      if (temperature > 0.7) {
+      if (temperature > this.hotThreshold) {
         return {
           type: 'lava',
           symbol: '≈',
@@ -179,7 +188,7 @@ class HeightMapGenerator {
     
     // Beach/Desert
     if (height < this.thresholds.beach) {
-      if (temperature > 0.6) {
+      if (temperature > this.hotThreshold) {
         return {
           type: 'desert',
           symbol: '░',
@@ -202,7 +211,7 @@ class HeightMapGenerator {
     
     // Plains/Savanna
     if (height < this.thresholds.plains) {
-      if (temperature > 0.6) {
+      if (temperature > this.hotThreshold) {
         return {
           type: 'savanna',
           symbol: '"',
@@ -214,7 +223,7 @@ class HeightMapGenerator {
       } else {
         return {
           type: 'plains',
-          symbol: '.',
+          symbol: ' ',
           walkable: true,
           description: 'Plains',
           height: height,
@@ -225,7 +234,7 @@ class HeightMapGenerator {
     
     // Forest/Jungle
     if (height < this.thresholds.forest) {
-      if (temperature > 0.6) {
+      if (temperature > this.hotThreshold) {
         return {
           type: 'jungle',
           symbol: '♣',

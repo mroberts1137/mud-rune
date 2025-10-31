@@ -37,7 +37,57 @@ ${Colors.RESET}`);
         if (hasSaveFile) {
             console.log(`  ${Colors.BRIGHT_YELLOW}[L]${Colors.RESET} Load Game`);
         }
+        console.log(`  ${Colors.BRIGHT_CYAN}[H]${Colors.RESET} How to Play`);
         console.log(`  ${Colors.BRIGHT_RED}[Q]${Colors.RESET} Quit\n`);
+    }
+    
+    renderHowToPlay() {
+        this.clearScreen();
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}═══════════════════════════════════════════════════════════════════════${Colors.RESET}\n`);
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_WHITE}                            HOW TO PLAY${Colors.RESET}\n`);
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_CYAN}═══════════════════════════════════════════════════════════════════════${Colors.RESET}\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}OBJECTIVE${Colors.RESET}`);
+        console.log(`  Explore an infinite procedurally generated world, fight monsters,`);
+        console.log(`  level up, collect loot, and survive as long as you can!\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}MOVEMENT${Colors.RESET}`);
+        console.log(`  ${Colors.BRIGHT_GREEN}WASD${Colors.RESET} or ${Colors.BRIGHT_GREEN}Arrow Keys${Colors.RESET} - Move your character (@)`);
+        console.log(`  Walk into monsters to attack them automatically\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}COMBAT${Colors.RESET}`);
+        console.log(`  ${Colors.BRIGHT_GREEN}E${Colors.RESET} - Equip/unequip weapon (${Colors.RED}must equip to fight!${Colors.RESET})`);
+        console.log(`  Combat is turn-based: you attack, then monster attacks`);
+        console.log(`  Gain XP and gold by defeating monsters\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}INVENTORY${Colors.RESET}`);
+        console.log(`  ${Colors.BRIGHT_GREEN}I${Colors.RESET} - Toggle inventory display`);
+        console.log(`  ${Colors.BRIGHT_GREEN}Tab${Colors.RESET} - Cycle through items`);
+        console.log(`  ${Colors.BRIGHT_GREEN}Space${Colors.RESET} - Use consumable (potions)`);
+        console.log(`  ${Colors.BRIGHT_GREEN}X${Colors.RESET} - Drop selected item (max 20 items)\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}TOWNS${Colors.RESET}`);
+        console.log(`  ${Colors.BRIGHT_GREEN}Enter${Colors.RESET} - Interact with shops ($) and inns (I)`);
+        console.log(`  Towns are safe zones (marked with # walls)`);
+        console.log(`  Shops sell weapons and potions`);
+        console.log(`  Inns restore HP for gold (price increases with distance)\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}TERRAIN${Colors.RESET}`);
+        console.log(`  ${Colors.BLUE}~${Colors.RESET} Water (impassable)  ${Colors.BRIGHT_RED}≈${Colors.RESET} Lava (5 damage per step)  ${Colors.GREEN}T${Colors.RESET} Forest (blocks)`);
+        console.log(`  ${Colors.GRAY}^${Colors.RESET} Mountains (blocks)  ${Colors.YELLOW}.${Colors.RESET} Beach  ${Colors.WHITE} ${Colors.RESET} Plains (walkable)\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}OTHER${Colors.RESET}`);
+        console.log(`  ${Colors.BRIGHT_GREEN}P${Colors.RESET} - Save game`);
+        console.log(`  ${Colors.BRIGHT_GREEN}Q${Colors.RESET} - Return to main menu\n`);
+        
+        console.log(`${Colors.BOLD}${Colors.BRIGHT_YELLOW}TIPS${Colors.RESET}`);
+        console.log(`  • Always equip your best weapon before exploring`);
+        console.log(`  • Stock up on potions in towns before long journeys`);
+        console.log(`  • Monsters get stronger the farther you travel from spawn`);
+        console.log(`  • Save often! Press P to save your progress\n`);
+        
+        console.log(`${Colors.BRIGHT_CYAN}═══════════════════════════════════════════════════════════════════════${Colors.RESET}\n`);
+        console.log(`${Colors.GRAY}Press any key to return to main menu...${Colors.RESET}\n`);
     }
     
     renderDifficultySelection() {

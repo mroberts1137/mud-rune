@@ -25,6 +25,7 @@ class MudRune {
     this.shopItems = [];
     this.inInnConfirm = false;
     this.innCost = 0;
+    this.inHowToPlay = false;
 
     // Setup readline for input handling
     this.rl = readline.createInterface({
@@ -68,6 +69,12 @@ class MudRune {
       return;
     }
 
+    if (this.inHowToPlay) {
+      this.inHowToPlay = false;
+      this.showTitleScreen();
+      return;
+    }
+
     switch (keyStr) {
       case 'n':
         this.showDifficultySelect();
@@ -77,11 +84,19 @@ class MudRune {
           this.loadGame();
         }
         break;
+      case 'h':
+        this.showHowToPlay();
+        break;
       case 'q':
       case '\u0003': // Ctrl+C
         this.quit();
         break;
     }
+  }
+  
+  showHowToPlay() {
+    this.inHowToPlay = true;
+    this.ui.renderHowToPlay();
   }
 
   showDifficultySelect() {
@@ -148,10 +163,18 @@ class MudRune {
 
         let seed = answer.trim();
         if (seed) {
-          seed = parseInt(seed, 10);
-          if (isNaN(seed)) {
-            seed = Math.floor(Math.random() * 1000000);
+          // Try to parse as number first
+          let numSeed = parseInt(seed, 10);
+          if (isNaN(numSeed)) {
+            // Convert string to number using hash
+            numSeed = 0;
+            for (let i = 0; i < seed.length; i++) {
+              numSeed = ((numSeed << 5) - numSeed) + seed.charCodeAt(i);
+              numSeed = numSeed & numSeed; // Convert to 32-bit integer
+            }
+            numSeed = Math.abs(numSeed);
           }
+          seed = numSeed;
         } else {
           seed = Math.floor(Math.random() * 1000000);
         }

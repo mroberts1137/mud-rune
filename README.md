@@ -1,6 +1,6 @@
 # MUD Rune - ASCII Dungeon Crawler
 
-Version 2.3.0 - A command-line roguelike RPG with infinite procedural generation
+Version 2.4.0 - A command-line roguelike RPG with infinite procedural generation
 
 ## Quick Start
 
@@ -57,14 +57,20 @@ mud-rune/
 └── DOCUMENTATION.md # Complete game docs
 ```
 
-## Recent Updates (v2.3.0)
+## Recent Updates (v2.4.0)
 
-### Step 3 - Town Enhancements
-- **Variable Shop Inventory**: Each town has unique items based on location
-- **Distance-Based Pricing**: Inn costs increase as you travel further
-- **Inn Confirmation**: Price prompt before charging for rest
-- **Stable UI**: Fixed console height prevents screen jumping
-- **Better Organization**: Cleaned up file structure and documentation
+### Step 4 - World Generation (Partial)
+- **Height Map Terrain**: Realistic terrain using fractal noise generation
+- **Temperature System**: Biomes vary by latitude with hot/cold regions
+- **10+ Terrain Types**: Water, lava, deserts, forests, jungles, mountains, and more
+- **Smooth Transitions**: Natural-looking terrain with coherent features
+- **Performance Optimized**: Efficient caching and memory management
+
+### Previous Updates (v2.3.0)
+- Variable shop inventory per town
+- Distance-based inn pricing
+- UI stability improvements
+- Project reorganization
 
 ## Requirements
 

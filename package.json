@@ -1,6 +1,6 @@
 {
   "name": "mud-rune",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "ASCII dungeon crawling RPG with procedural generation",
   "main": "main.js",
   "scripts": {

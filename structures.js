@@ -238,64 +238,93 @@ class StructureGenerator {
   constructor(seed) {
     this.seed = seed;
     this.structures = new Map(); // key: "x,y" -> structure
-    this.townLocations = [];
+    this.checkedChunks = new Set(); // Track which chunks we've checked
+    this.townChunks = new Map(); // Store which chunks have towns
+    this.chunkSize = 100; // 100x100 tile chunks
+    this.townChancePerChunk = 0.4; // 40% chance for a town per chunk
     this.minTownDistance = 80; // Minimum distance between towns
-    this.maxTownDistance = 150; // Maximum distance for town generation
-    this.townChance = 0.002; // Chance per chunk to generate a town
-    this.generateTownLocations();
   }
 
-  generateTownLocations() {
-    // Pre-generate some town locations using the seed
-    // This ensures consistent town placement
-    const numTowns = 20; // Generate locations for 20 towns
+  getChunkCoords(x, y) {
+    // Get the chunk coordinates for a given position
+    const chunkX = Math.floor(x / this.chunkSize);
+    const chunkY = Math.floor(y / this.chunkSize);
+    return { chunkX, chunkY, key: `${chunkX},${chunkY}` };
+  }
+
+  generateTownForChunk(chunkX, chunkY) {
+    // Check if this chunk should have a town
+    const chunkKey = `${chunkX},${chunkY}`;
     
-    for (let i = 0; i < numTowns; i++) {
-      let attempts = 0;
-      let placed = false;
+    // Already checked this chunk?
+    if (this.checkedChunks.has(chunkKey)) {
+      return this.townChunks.get(chunkKey) || null;
+    }
+    
+    this.checkedChunks.add(chunkKey);
+    
+    // Use chunk coordinates for consistent random
+    // Better hash function for chunk-based random
+    let hash = Math.abs((chunkX * 73856093) ^ (chunkY * 19349663) ^ (this.seed * 83492791));
+    hash = (hash >>> 0) % 2147483647; // Ensure positive 32-bit int
+    const randValue = (hash % 100) / 100;
+    
+    // Should this chunk have a town?
+    if (randValue < this.townChancePerChunk) {
+      // Generate town position within chunk
+      const offsetX = Random.seededRandomInt(hash + 1, 20, 80);
+      const offsetY = Random.seededRandomInt(hash + 2, 20, 80);
       
-      while (!placed && attempts < 50) {
-        // Generate a random position based on seed
-        const angle = Random.seededRandomInt(this.seed + i * 1000, 0, 360) * Math.PI / 180;
-        const dist = Random.seededRandomInt(this.seed + i * 2000, 50, 300) + (i * 30);
-        
-        const x = Math.round(Math.cos(angle) * dist);
-        const y = Math.round(Math.sin(angle) * dist);
-        
-        // Check distance from other towns
-        let tooClose = false;
-        for (const loc of this.townLocations) {
-          if (distance(x, y, loc.x, loc.y) < this.minTownDistance) {
-            tooClose = true;
-            break;
-          }
+      const townX = chunkX * this.chunkSize + offsetX;
+      const townY = chunkY * this.chunkSize + offsetY;
+      
+      // Check distance from other towns
+      let tooClose = false;
+      for (const [_, existingTown] of this.structures) {
+        if (distance(townX, townY, existingTown.x, existingTown.y) < this.minTownDistance) {
+          tooClose = true;
+          break;
         }
-        
-        if (!tooClose) {
-          this.townLocations.push({ x, y, index: i });
-          placed = true;
-        }
-        
-        attempts++;
+      }
+      
+      if (!tooClose) {
+        // Create the town
+        const townKey = `${townX},${townY}`;
+        const town = new Town(townX, townY, hash);
+        this.structures.set(townKey, town);
+        this.townChunks.set(chunkKey, { x: townX, y: townY, town });
+        return { x: townX, y: townY, town };
       }
     }
+    
+    this.townChunks.set(chunkKey, null); // Mark as checked with no town
+    return null;
   }
 
   shouldGenerateTown(x, y) {
-    // Check if we're near any town location
-    for (const loc of this.townLocations) {
-      const dist = distance(x, y, loc.x, loc.y);
-      
-      if (dist < 10) { // Within town generation range
-        const key = `${loc.x},${loc.y}`;
+    // Get the chunk this position belongs to
+    const { chunkX, chunkY } = this.getChunkCoords(x, y);
+    
+    // Check the chunk and adjacent chunks for towns
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        const checkChunkX = chunkX + dx;
+        const checkChunkY = chunkY + dy;
+        const chunkKey = `${checkChunkX},${checkChunkY}`;
         
-        // Check if town already generated
-        if (!this.structures.has(key)) {
-          const town = new Town(loc.x, loc.y, this.seed + loc.index);
-          this.structures.set(key, town);
+        // Generate town for this chunk if not already checked
+        if (!this.checkedChunks.has(chunkKey)) {
+          this.generateTownForChunk(checkChunkX, checkChunkY);
         }
         
-        return this.structures.get(key);
+        // Check if we're near a town in this chunk
+        const townInfo = this.townChunks.get(chunkKey);
+        if (townInfo && townInfo.town) {
+          const dist = distance(x, y, townInfo.x, townInfo.y);
+          if (dist < 10) { // Within town area
+            return townInfo.town;
+          }
+        }
       }
     }
     

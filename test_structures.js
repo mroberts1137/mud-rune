@@ -13,36 +13,49 @@ const seed = 12345;
 const generator = new StructureGenerator(seed);
 
 console.log(`Seed: ${seed}`);
-console.log(`Number of pre-generated town locations: ${generator.townLocations.length}\n`);
+console.log(`Chunk size: ${generator.chunkSize} tiles`);
+console.log(`Town chance per chunk: ${(generator.townChancePerChunk * 100)}%\n`);
 
-// Show all town locations
-console.log('Town locations (randomly placed):\n');
-generator.townLocations.slice(0, 10).forEach((loc, i) => {
-  const dist = Math.round(Math.sqrt(loc.x * loc.x + loc.y * loc.y));
-  console.log(`  Town ${i + 1}: (${loc.x}, ${loc.y}) - Distance from origin: ${dist}`);
+// Test chunk-based generation by exploring different chunks
+console.log('=== Testing chunk-based town generation ===\n');
+
+const testChunks = [
+  [0, 0],     // Origin chunk
+  [100, 0],   // Next chunk east
+  [0, 100],   // Next chunk south
+  [-100, 0],  // Next chunk west
+  [200, 200], // Far chunk
+  [50, 50],   // Middle of origin chunk
+];
+
+let townsFound = 0;
+const foundTowns = [];
+
+testChunks.forEach(([x, y]) => {
+  const chunk = generator.getChunkCoords(x, y);
+  const town = generator.shouldGenerateTown(x, y);
+  
+  if (town && !foundTowns.find(t => t.x === town.x && t.y === town.y)) {
+    townsFound++;
+    foundTowns.push(town);
+    console.log(`✓ Town found in chunk (${chunk.chunkX}, ${chunk.chunkY}): "${town.name}"`);
+    console.log(`  - Position: (${town.x}, ${town.y})`);
+    console.log(`  - Distance from origin: ${Math.round(Math.sqrt(town.x * town.x + town.y * town.y))}`);
+  } else if (!town) {
+    console.log(`  No town in chunk (${chunk.chunkX}, ${chunk.chunkY})`);
+  }
 });
 
-console.log('\n=== Testing town generation ===\n');
+console.log(`\nTotal unique towns found: ${townsFound}`);
 
-// Test generation at actual town locations
-const firstTownLoc = generator.townLocations[0];
-if (firstTownLoc) {
-  const town = generator.shouldGenerateTown(firstTownLoc.x, firstTownLoc.y);
-  
-  if (town) {
-    console.log(`✓ Town generated: "${town.name}"`);
-    console.log(`  - Position: (${town.x}, ${town.y})`);
-    console.log(`  - Tiles: ${town.tiles.length}`);
-    console.log(`  - Buildings: ${town.buildings.length}`);
-    console.log(`  - Entrances: ${town.entrances.length}`);
-  }
-}
+// Test a specific town if we found one
+const firstTown = foundTowns[0];
 
 console.log('\n=== Testing town tiles ===\n');
 
-// Use the first town we already generated
-if (firstTownLoc) {
-  const town = generator.shouldGenerateTown(firstTownLoc.x, firstTownLoc.y);
+// Use the first town we found
+if (firstTown) {
+  const town = firstTown;
   
   if (town) {
     console.log(`Town: ${town.name}`);

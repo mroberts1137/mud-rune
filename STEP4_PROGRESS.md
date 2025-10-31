@@ -76,6 +76,33 @@ Temperature affects terrain:
    - Added proper clearing of messages
    - Fixed confirmation prompt display
 
+## Bug Fixes & Improvements
+
+### Seed System Fixed
+- **Issue**: Seed input was treated as string, not integer
+- **Fix**: Parse seed input with parseInt() and validate
+- **Result**: Different seeds now produce different worlds
+
+### Spawn Protection Enhanced
+- **Feature**: Force walkable terrain within 15 tiles of origin
+- **Purpose**: Prevent players from spawning trapped by water/mountains
+- **Implementation**: Override height values near (0,0) to walkable range
+
+### Terrain Variety Improved
+- **Issue**: World was too homogeneous (mostly water/lava)
+- **Fixes Applied**:
+  - Increased noise scale from 0.015 to 0.1 (smaller features)
+  - Changed redistribution to power of 0.7 (more land)
+  - Temperature now 90% noise-based (not just latitude)
+  - Adjusted thresholds for better balance
+
+### Current Distribution
+- **Water**: ~32% (used to be 70%+)
+- **Plains**: ~40% (major improvement)
+- **Beach**: ~22% (good transition zones)
+- **Forest**: ~5% (new!)
+- **Others**: Hills, mountains, and special biomes appearing
+
 ## Still To Do (Step 4)
 
 ### Dungeons with BSP Generation

@@ -5,6 +5,7 @@
 MUD Rune is a command-line ASCII art RPG with the following features:
 
 ### Core Features
+
 - **Infinite Procedural Map**: Randomly generated dungeon with ASCII art
 - **Inventory System**: Player can cycle through and use items
 - **Combat System**: Turn-based combat with RPG stats
@@ -12,7 +13,9 @@ MUD Rune is a command-line ASCII art RPG with the following features:
 - **Dynamic Difficulty**: Monster strength scales with distance from origin
 
 ### Combat System
+
 **Stats for Player & Monsters:**
+
 - Level: Determines overall power
 - HP: Health points
 - Attack: Probability of successful hit
@@ -21,18 +24,21 @@ MUD Rune is a command-line ASCII art RPG with the following features:
 - XP (Player only): Experience points for leveling
 
 **Combat Mechanics:**
+
 - Attack vs Defense determines hit chance
 - Successful hits deal 1 to max_strength damage
 - Turn-based: player action, then monster action
 - Player gains XP for killing monsters
 
 ### Map System
+
 - Infinite grid starting at (0,0)
 - Procedural generation using seed-based algorithms
 - Monster levels scale with distance from origin
 - ASCII art representation
 
 ### Controls
+
 - Movement: WASD or arrow keys (walk into monsters to attack)
 - Inventory: I to toggle display
 - Equip weapon: E key (required for combat)
@@ -44,6 +50,7 @@ MUD Rune is a command-line ASCII art RPG with the following features:
 ## Technical Implementation
 
 ### File Structure
+
 ```
 mud-rune/
 ├── index.js          # Main game loop, title screen, and input handling
@@ -62,6 +69,7 @@ mud-rune/
 ```
 
 ### Development Log
+
 - 2024-12-28: Project initialization - Created git repo and basic structure
 - 2024-12-28: Core systems implemented:
   - Player class with stats, inventory, and progression
@@ -97,3 +105,31 @@ mud-rune/
   - **Difficulty selection**: Choose difficulty when starting new games
   - **All systems refactored**: Player, monsters, world, combat, UI use config
   - **Extensible framework**: Easy to add new difficulties or modify parameters
+
+## Next Steps
+
+### Step 1 - Tweaks
+
+- Add Game Over screen
+- Inventory limit and "drop item" option
+- Lava should damage player if they walk on it
+- Don't display attack hit probability in combat
+- XP should be cumulative, not resetting every level
+- Despawn monsters beyond certain distance from player
+
+### Step 2 - Towns
+
+- Add towns, inns, shops
+- World generation should happen in layers, where first the terrain is generated, then structures are added in a second pass, using the same seed.
+
+### Step 3 - Better world generation
+
+- Dungeons - procedural generation using Binary Space Partition. There should be an entrance on the world map, and chests inside along with stronger monsters
+- World map terrain generation - A smooth random height map
+  ├── Altitude above moutain threshold -> mountain
+  └── Altitude below sea level threshold -> water or lava based on biome temperature
+
+### Step 4 - Possible additions
+
+- No HP gain from leveling up. Instead, player must find health upgrades in world
+- HP upgrades give a crystal with coordinates directing where to place the crystal to get the bonus HP. Crystals/pedastals spawn 1:1 within certain max distance of each other

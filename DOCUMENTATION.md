@@ -82,13 +82,24 @@ node main.js
 
 ### World Generation
 
+**Height Map System:**
+- Fractal noise generates smooth, realistic terrain
+- Multiple octaves create detail at different scales
+- Temperature varies by latitude (Y-coordinate)
+- Biome-appropriate features based on height and temperature
+
 **Terrain Types:**
-- `.` Empty space (walkable)
-- `~` Water (blue, blocks movement)
-- `^` Mountains (gray, blocks movement)
-- `≈` Lava (red, deals 5 damage per step)
+- `~` Water (cold regions, blocks movement)
+- `≈` Lava (hot regions, walkable but 5 damage)
+- `.` Plains/Beach (basic walkable terrain)
+- `░` Desert (hot dry regions)
+- `"` Savanna (warm grasslands)
+- `T` Forest (temperate woods)
+- `♣` Jungle (hot humid forests)
+- `n` Hills (elevated terrain)
+- `^` Mountains (blocks movement)
+- `▲` Peaks (snow-capped mountains)
 - `#` Town walls (safe zones)
-- `T` Trees (green, blocks movement)
 
 **Structure System:**
 - Towns spawn every 100 tiles in cardinal directions
@@ -291,6 +302,13 @@ DIFFICULTIES: {
 - ✅ Distance-based inn pricing (increases by 5 gold per 50 tiles)
 - ✅ Price confirmation for inn services (Y/N prompt before payment)
 - ✅ Fixed console height for stable UI (prevents jumping when messages added)
+
+### 🔧 Step 4 - World Generation (In Progress)
+- ✅ Height map based terrain generation using fractal noise
+- ✅ Temperature system based on latitude (Y-coordinate)
+- ✅ Biome-appropriate terrain (lava in hot regions, water in cold)
+- ✅ Multiple terrain types with smooth transitions
+- 🔲 Dungeons with Binary Space Partition generation
 
 ### 📋 Planned Features (Step 4)
 - **Dungeons**: BSP-generated interiors with chests

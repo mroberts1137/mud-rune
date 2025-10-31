@@ -144,7 +144,7 @@ const CONFIG = {
     // Town and structure parameters
     structures: {
       chunkSize: 100, // Size of chunks for town generation
-      townChancePerChunk: 0.3, // 30% chance for a town per chunk
+      townChancePerChunk: 0.4, // 40% chance for a town per chunk
       minTownDistance: 80, // Minimum distance between towns
       innCost: 10, // Gold cost to rest at inn
       

@@ -9,7 +9,7 @@ GameConfig.initialize('normal');
 console.log('Testing Chunk-Based Town Generation\n');
 console.log('====================================\n');
 
-const seed = 54321;
+const seed = 12345;
 const map = new GameMap(seed);
 
 console.log(`Seed: ${seed}`);
@@ -17,13 +17,13 @@ console.log(`Chunk size: ${map.structureGenerator.chunkSize} tiles`);
 console.log(`Town chance per chunk: ${(map.structureGenerator.townChancePerChunk * 100)}%\n`);
 
 // Explore a larger area to find towns
-console.log('Exploring chunks in a 5x5 grid around origin:\n');
+console.log('Exploring chunks in a 7x7 grid around origin:\n');
 
 const chunkSize = map.structureGenerator.chunkSize;
 const townsFound = [];
 
-for (let chunkY = -2; chunkY <= 2; chunkY++) {
-  for (let chunkX = -2; chunkX <= 2; chunkX++) {
+for (let chunkY = -3; chunkY <= 3; chunkY++) {
+  for (let chunkX = -3; chunkX <= 3; chunkX++) {
     // Check center of each chunk
     const x = chunkX * chunkSize + 50;
     const y = chunkY * chunkSize + 50;

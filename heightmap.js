@@ -7,21 +7,21 @@ class HeightMapGenerator {
     this.cache = new Map(); // Cache generated values
     
     // Configuration
-    this.scale = 0.05; // Zoom level of the noise
-    this.octaves = 4; // Number of noise layers
-    this.persistence = 0.5; // How much each octave contributes
-    this.lacunarity = 2.0; // How much detail is added with each octave
+    this.scale = 0.015; // Zoom level of the noise (smaller = larger features)
+    this.octaves = 5; // Number of noise layers
+    this.persistence = 0.45; // How much each octave contributes
+    this.lacunarity = 2.1; // How much detail is added with each octave
     
-    // Terrain thresholds (can be configured)
+    // Terrain thresholds (adjusted for better distribution)
     this.thresholds = {
-      deepWater: 0.2,
-      shallowWater: 0.35,
-      beach: 0.4,
-      plains: 0.55,
-      forest: 0.65,
-      hills: 0.75,
-      mountains: 0.85,
-      peaks: 1.0
+      deepWater: 0.35,
+      shallowWater: 0.45,
+      beach: 0.48,
+      plains: 0.52,
+      forest: 0.58,
+      hills: 0.63,
+      mountains: 0.68,
+      peaks: 0.75
     };
     
     // Temperature settings
@@ -31,11 +31,13 @@ class HeightMapGenerator {
   
   // Generate smooth noise value at given coordinates
   noise2D(x, y, seed = 0) {
-    // Simple pseudo-random noise function
+    // Improved noise function with gradient-based interpolation
     const hash = (x, y, seed) => {
       let h = seed + x * 374761393 + y * 668265263;
       h = (h ^ (h >> 13)) * 1274126177;
-      return ((h ^ (h >> 16)) >>> 0) / 4294967296;
+      h = (h ^ (h >> 16)) >>> 0;
+      // Return value between -1 and 1
+      return (h / 2147483648) - 1;
     };
     
     // Get integer coordinates
@@ -48,11 +50,11 @@ class HeightMapGenerator {
     const fx = x - x0;
     const fy = y - y0;
     
-    // Smooth the fractional parts
-    const sx = fx * fx * (3 - 2 * fx);
-    const sy = fy * fy * (3 - 2 * fy);
+    // Smooth the fractional parts (fade function)
+    const sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+    const sy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
     
-    // Get noise values at corners
+    // Get gradient values at corners
     const n00 = hash(x0, y0, seed);
     const n10 = hash(x1, y0, seed);
     const n01 = hash(x0, y1, seed);
@@ -61,7 +63,10 @@ class HeightMapGenerator {
     // Bilinear interpolation
     const nx0 = n00 * (1 - sx) + n10 * sx;
     const nx1 = n01 * (1 - sx) + n11 * sx;
-    return nx0 * (1 - sy) + nx1 * sy;
+    const value = nx0 * (1 - sy) + nx1 * sy;
+    
+    // Normalize to 0-1 range
+    return (value + 1) / 2;
   }
   
   // Generate fractal noise (multiple octaves)
@@ -99,9 +104,9 @@ class HeightMapGenerator {
       this.seed
     );
     
-    // Apply redistribution to create more interesting terrain
-    // This pushes values toward extremes, creating more defined features
-    const redistributed = Math.pow(height, 1.5);
+    // Apply slight redistribution for more interesting terrain
+    // This pushes values slightly toward the middle to create more land
+    const redistributed = 0.5 + (height - 0.5) * 0.8;
     
     this.cache.set(key, redistributed);
     return redistributed;

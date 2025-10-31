@@ -40,6 +40,11 @@ class Town extends Structure {
     this.buildings = [];
     this.seed = seed;
     
+    
+    // Store distance and generate town-specific items
+    this.distanceFromOrigin = distance(0, 0, x, y);
+    this.shopInventory = generateShopInventory(seed + x * 1337 + y * 7331, this.distanceFromOrigin);
+    this.innPrice = calculateInnPrice(this.distanceFromOrigin);
     this.generate();
   }
 
@@ -233,6 +238,75 @@ function generateTownName(seed, townNumber) {
   return prefixes[prefixIndex] + suffixes[suffixIndex];
 }
 
+
+// Generate shop inventory based on town seed and distance
+function generateShopInventory(seed, distance) {
+  const config = GameConfig.get();
+  const allItems = config.structures.allShopItems || [
+    // Basic consumables
+    { name: 'Health Potion', type: 'consumable', healing: 10, price: 10, minDistance: 0 },
+    { name: 'Greater Health Potion', type: 'consumable', healing: 25, price: 30, minDistance: 50 },
+    { name: 'Superior Health Potion', type: 'consumable', healing: 50, price: 75, minDistance: 100 },
+    { name: 'Mega Health Potion', type: 'consumable', healing: 100, price: 200, minDistance: 200 },
+    
+    // Basic weapons
+    { name: 'Rusty Dagger', type: 'weapon', attack: 1, strength: 1, price: 10, minDistance: 0 },
+    { name: 'Iron Dagger', type: 'weapon', attack: 2, strength: 2, price: 20, minDistance: 0 },
+    { name: 'Iron Sword', type: 'weapon', attack: 3, strength: 3, price: 40, minDistance: 25 },
+    { name: 'Steel Sword', type: 'weapon', attack: 5, strength: 5, price: 100, minDistance: 50 },
+    { name: 'Silver Blade', type: 'weapon', attack: 7, strength: 7, price: 200, minDistance: 100 },
+    { name: 'Mystic Sword', type: 'weapon', attack: 10, strength: 10, price: 500, minDistance: 150 },
+    { name: 'Dragon Slayer', type: 'weapon', attack: 15, strength: 15, price: 1000, minDistance: 200 },
+    
+    // Special items
+    { name: 'Lucky Charm', type: 'weapon', attack: 3, strength: 8, price: 150, minDistance: 75 },
+    { name: 'Battle Axe', type: 'weapon', attack: 4, strength: 12, price: 250, minDistance: 125 }
+  ];
+  
+  // Filter items available at this distance
+  const availableItems = allItems.filter(item => 
+    !item.minDistance || distance >= item.minDistance
+  );
+  
+  // Always include basic health potions
+  const shopInventory = [
+    availableItems.find(i => i.name === 'Health Potion')
+  ].filter(Boolean);
+  
+  // Select 3-5 additional items based on town seed
+  const numItems = Random.seededRandomInt(seed, 3, 5);
+  const otherItems = availableItems.filter(i => i.name !== 'Health Potion');
+  
+  // Shuffle and select items deterministically based on seed
+  const shuffled = [...otherItems];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Random.seededRandomInt(seed + i, 0, i);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  
+  // Add selected items, adjusting prices based on distance
+  const distanceMultiplier = 1 + (distance / 200); // Prices increase with distance
+  
+  for (let i = 0; i < Math.min(numItems, shuffled.length); i++) {
+    const item = { ...shuffled[i] };
+    item.price = Math.floor(item.price * distanceMultiplier);
+    shopInventory.push(item);
+  }
+  
+  return shopInventory;
+}
+
+// Calculate inn price based on distance
+function calculateInnPrice(distance) {
+  const config = GameConfig.get();
+  const basePrice = config.structures.innCost || 10;
+  
+  // Price increases by 5 gold per 50 tiles from spawn
+  const distanceBonus = Math.floor(distance / 50) * 5;
+  
+  return basePrice + distanceBonus;
+}
+
 // Structure generation for the map
 class StructureGenerator {
   constructor(seed) {
@@ -364,5 +438,7 @@ module.exports = {
   Structure,
   Town,
   StructureGenerator,
-  StructureTypes
+  StructureTypes,
+  generateShopInventory,
+  calculateInnPrice
 };

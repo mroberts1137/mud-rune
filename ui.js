@@ -72,10 +72,11 @@ ${Colors.RESET}`);
     }
     
     addMessage(message, color = Colors.WHITE) {
-        this.messageLog.push({ text: message, color, timestamp: Date.now() });
-        if (this.messageLog.length > this.maxMessages) {
+        // Remove oldest message first if we're at max capacity to prevent brief overflow
+        if (this.messageLog.length >= this.maxMessages) {
             this.messageLog.shift();
         }
+        this.messageLog.push({ text: message, color, timestamp: Date.now() });
     }
     
     renderMap(viewport, player) {
@@ -170,12 +171,17 @@ Weapon: ${Colors.BRIGHT_WHITE}${weaponName}${Colors.RESET}
     }
     
     renderMessages() {
-        if (this.messageLog.length === 0) return '';
-        
         let messages = `\n${Colors.BOLD}=== MESSAGES ===${Colors.RESET}\n`;
         
-        for (const msg of this.messageLog) {
-            messages += `${msg.color}${msg.text}${Colors.RESET}\n`;
+        // Always render maxMessages lines to maintain consistent height
+        for (let i = 0; i < this.maxMessages; i++) {
+            if (i < this.messageLog.length) {
+                const msg = this.messageLog[i];
+                messages += `${msg.color}${msg.text}${Colors.RESET}\n`;
+            } else {
+                // Add empty line to maintain height
+                messages += '\n';
+            }
         }
         
         return messages;
